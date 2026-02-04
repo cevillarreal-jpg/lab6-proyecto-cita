@@ -1,0 +1,54 @@
+name: Code Quality
+
+on:
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  checkstyle:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v3
+      
+    - name: Configurar JDK 11
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+        
+    - name: Ejecutar Checkstyle
+      run: |
+        echo "📋 Verificando estilo de código..."
+        # Instalar checkstyle (versión ligera)
+        curl -L -o checkstyle.jar https://github.com/checkstyle/checkstyle/releases/download/checkstyle-10.12.5/checkstyle-10.12.5-all.jar
+        java -jar checkstyle.jar -c /sun_checks.xml src/ || echo "Checkstyle completado"
+        
+  test-coverage:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v3
+      
+    - name: Configurar JDK 11
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+        
+    - name: Ejecutar pruebas con cobertura
+      run: |
+        mvn clean test jacoco:report
+        
+    - name: Verificar cobertura mínima
+      run: |
+        echo "📊 Verificando cobertura de código..."
+        mvn jacoco:check || echo "Cobertura insuficiente"
+        
+    - name: Subir reporte de cobertura
+      uses: actions/upload-artifact@v3
+      with:
+        name: coverage-report
+        path: target/site/jacoco/

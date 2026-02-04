@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TimeSelection.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Agendamiento de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">lab6Proyecto</a> &gt; <span class="el_source">TimeSelection.java</span></div><h1>TimeSelection.java</h1><pre class="source lang-java linenums">package lab6Proyecto;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+public class TimeSelection extends JPanel {
+    private Date selectedDate;
+    private String selectedTime;
+    private List&lt;JRadioButton&gt; timeButtons;
+    private JButton continueButton;
+    private JLabel dateLabel;
+    private Runnable onBack;
+    private App.TimeConfirmCallback onConfirm;
+    private ButtonGroup timeGroup;
+    
+<span class="nc" id="L22">    public TimeSelection(Runnable onBack, App.TimeConfirmCallback onConfirm) {</span>
+<span class="nc" id="L23">        this.onBack = onBack;</span>
+<span class="nc" id="L24">        this.onConfirm = onConfirm;</span>
+<span class="nc" id="L25">        this.timeButtons = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L26">        this.timeGroup = new ButtonGroup();</span>
+        
+<span class="nc" id="L28">        setLayout(new BorderLayout());</span>
+<span class="nc" id="L29">        setBackground(Color.WHITE);</span>
+        
+<span class="nc" id="L31">        initializeUI();</span>
+<span class="nc" id="L32">    }</span>
+    
+    public void setSelectedDate(Date date) {
+<span class="nc" id="L35">        this.selectedDate = date;</span>
+<span class="nc" id="L36">        updateDateDisplay();</span>
+<span class="nc" id="L37">    }</span>
+    
+    private void initializeUI() {
+        // Encabezado
+<span class="nc" id="L41">        JPanel header = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L42">        header.setBackground(Color.WHITE);</span>
+<span class="nc" id="L43">        header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.LIGHT_GRAY));</span>
+<span class="nc" id="L44">        header.setPreferredSize(new Dimension(getWidth(), 120));</span>
+        
+        // Botón volver
+<span class="nc" id="L47">        JButton backButton = new JButton(&quot;← Volver al calendario&quot;);</span>
+<span class="nc" id="L48">        backButton.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L49">        backButton.setBackground(Color.WHITE);</span>
+<span class="nc" id="L50">        backButton.setForeground(new Color(0, 100, 0));</span>
+<span class="nc" id="L51">        backButton.setFocusPainted(false);</span>
+<span class="nc" id="L52">        backButton.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));</span>
+<span class="nc" id="L53">        backButton.setCursor(new Cursor(Cursor.HAND_CURSOR));</span>
+<span class="nc" id="L54">        backButton.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc bnc" id="L57" title="All 2 branches missed.">                if (onBack != null) {</span>
+<span class="nc" id="L58">                    onBack.run();</span>
+                }
+<span class="nc" id="L60">            }</span>
+        });
+        
+        // Título
+<span class="nc" id="L64">        JLabel title = new JLabel(&quot;Horarios Disponibles&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L65">        title.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 22));</span>
+        
+        // Panel de fecha
+<span class="nc" id="L68">        JPanel datePanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));</span>
+<span class="nc" id="L69">        datePanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L70">        JLabel dateIcon = new JLabel(&quot;📅&quot;);</span>
+<span class="nc" id="L71">        dateIcon.setFont(new Font(&quot;SansSerif&quot;, Font.PLAIN, 18));</span>
+<span class="nc" id="L72">        dateLabel = new JLabel(&quot;Selecciona una fecha primero&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L73">        dateLabel.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L74">        dateLabel.setForeground(Color.GRAY);</span>
+<span class="nc" id="L75">        datePanel.add(dateIcon);</span>
+<span class="nc" id="L76">        datePanel.add(dateLabel);</span>
+        
+        // Organizar header
+<span class="nc" id="L79">        JPanel topHeader = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L80">        topHeader.setBackground(Color.WHITE);</span>
+<span class="nc" id="L81">        topHeader.add(backButton, BorderLayout.WEST);</span>
+<span class="nc" id="L82">        topHeader.add(title, BorderLayout.CENTER);</span>
+        
+<span class="nc" id="L84">        JPanel headerContainer = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L85">        headerContainer.setBackground(Color.WHITE);</span>
+<span class="nc" id="L86">        headerContainer.add(topHeader, BorderLayout.NORTH);</span>
+<span class="nc" id="L87">        headerContainer.add(datePanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L88">        headerContainer.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));</span>
+        
+<span class="nc" id="L90">        header.add(headerContainer, BorderLayout.CENTER);</span>
+        
+        // Panel de contenido principal
+<span class="nc" id="L93">        JPanel mainContent = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L94">        mainContent.setBackground(Color.WHITE);</span>
+<span class="nc" id="L95">        mainContent.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));</span>
+        
+        // Resumen de disponibilidad
+<span class="nc" id="L98">        JPanel availabilityPanel = new JPanel();</span>
+<span class="nc" id="L99">        availabilityPanel.setBackground(new Color(240, 255, 240));</span>
+<span class="nc" id="L100">        availabilityPanel.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L101">            BorderFactory.createLineBorder(new Color(200, 230, 200)),</span>
+<span class="nc" id="L102">            BorderFactory.createEmptyBorder(15, 20, 15, 20)</span>
+        ));
+        
+<span class="nc" id="L105">        JLabel availabilityLabel = new JLabel(&quot;8 horarios disponibles para esta fecha&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L106">        availabilityLabel.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 14));</span>
+<span class="nc" id="L107">        availabilityLabel.setForeground(new Color(0, 100, 0));</span>
+<span class="nc" id="L108">        availabilityPanel.add(availabilityLabel);</span>
+        
+        // Lista de horarios
+<span class="nc" id="L111">        JPanel timesContainer = new JPanel();</span>
+<span class="nc" id="L112">        timesContainer.setLayout(new BoxLayout(timesContainer, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L113">        timesContainer.setBackground(Color.WHITE);</span>
+<span class="nc" id="L114">        timesContainer.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));</span>
+        
+        // Título de la lista
+<span class="nc" id="L117">        JPanel listHeader = new JPanel(new GridLayout(1, 4, 10, 0));</span>
+<span class="nc" id="L118">        listHeader.setBackground(new Color(250, 250, 250));</span>
+<span class="nc" id="L119">        listHeader.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L120">            BorderFactory.createMatteBorder(0, 0, 1, 0, Color.LIGHT_GRAY),</span>
+<span class="nc" id="L121">            BorderFactory.createEmptyBorder(10, 20, 10, 20)</span>
+        ));
+        
+<span class="nc" id="L124">        String[] headers = {&quot;Horario&quot;, &quot;Duración&quot;, &quot;Estado&quot;, &quot;Selección&quot;};</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">        for (String headerText : headers) {</span>
+<span class="nc" id="L126">            JLabel headerLabel = new JLabel(headerText);</span>
+<span class="nc" id="L127">            headerLabel.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L128">            headerLabel.setForeground(new Color(100, 100, 100));</span>
+<span class="nc" id="L129">            listHeader.add(headerLabel);</span>
+        }
+        
+<span class="nc" id="L132">        timesContainer.add(listHeader);</span>
+        
+        // Generar horarios de ejemplo
+<span class="nc" id="L135">        String[][] timeSlots = {</span>
+            {&quot;08:00&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;08:30&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;09:00&quot;, &quot;30 min&quot;, &quot;occupied&quot;},
+            {&quot;09:30&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;10:00&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;10:30&quot;, &quot;30 min&quot;, &quot;occupied&quot;},
+            {&quot;11:00&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;11:30&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;14:00&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;14:30&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;15:00&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;15:30&quot;, &quot;30 min&quot;, &quot;occupied&quot;},
+            {&quot;16:00&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;16:30&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;17:00&quot;, &quot;30 min&quot;, &quot;occupied&quot;},
+            {&quot;17:30&quot;, &quot;30 min&quot;, &quot;available&quot;},
+            {&quot;18:00&quot;, &quot;30 min&quot;, &quot;available&quot;}
+        };
+        
+<span class="nc bnc" id="L155" title="All 2 branches missed.">        for (String[] slot : timeSlots) {</span>
+<span class="nc" id="L156">            boolean available = slot[2].equals(&quot;available&quot;);</span>
+<span class="nc" id="L157">            JPanel timeSlotPanel = createTimeSlot(slot[0], slot[1], available);</span>
+<span class="nc" id="L158">            timesContainer.add(timeSlotPanel);</span>
+<span class="nc" id="L159">            timesContainer.add(Box.createVerticalStrut(5));</span>
+        }
+        
+        // Panel de información de selección
+<span class="nc" id="L163">        JPanel selectionInfoPanel = new JPanel();</span>
+<span class="nc" id="L164">        selectionInfoPanel.setBackground(new Color(240, 248, 255));</span>
+<span class="nc" id="L165">        selectionInfoPanel.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L166">            BorderFactory.createLineBorder(new Color(200, 220, 240)),</span>
+<span class="nc" id="L167">            BorderFactory.createEmptyBorder(15, 20, 15, 20)</span>
+        ));
+<span class="nc" id="L169">        selectionInfoPanel.setVisible(false);</span>
+        
+<span class="nc" id="L171">        JLabel selectionInfoLabel = new JLabel(&quot;&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L172">        selectionInfoLabel.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L173">        selectionInfoLabel.setForeground(new Color(0, 80, 160));</span>
+<span class="nc" id="L174">        selectionInfoPanel.add(selectionInfoLabel);</span>
+        
+        // Scroll pane para la lista de horarios
+<span class="nc" id="L177">        JScrollPane scrollPane = new JScrollPane(timesContainer);</span>
+<span class="nc" id="L178">        scrollPane.setBorder(BorderFactory.createEmptyBorder());</span>
+<span class="nc" id="L179">        scrollPane.getVerticalScrollBar().setUnitIncrement(16);</span>
+        
+        // Organizar main content
+<span class="nc" id="L182">        mainContent.add(availabilityPanel, BorderLayout.NORTH);</span>
+<span class="nc" id="L183">        mainContent.add(scrollPane, BorderLayout.CENTER);</span>
+<span class="nc" id="L184">        mainContent.add(selectionInfoPanel, BorderLayout.SOUTH);</span>
+        
+        // Botón de continuar
+<span class="nc" id="L187">        continueButton = new JButton(&quot;Selecciona un horario para continuar&quot;);</span>
+<span class="nc" id="L188">        continueButton.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+<span class="nc" id="L189">        continueButton.setBackground(new Color(220, 220, 220));</span>
+<span class="nc" id="L190">        continueButton.setForeground(Color.GRAY);</span>
+<span class="nc" id="L191">        continueButton.setEnabled(false);</span>
+<span class="nc" id="L192">        continueButton.setFocusPainted(false);</span>
+<span class="nc" id="L193">        continueButton.setBorder(BorderFactory.createEmptyBorder(15, 0, 15, 0));</span>
+<span class="nc" id="L194">        continueButton.setCursor(new Cursor(Cursor.HAND_CURSOR));</span>
+<span class="nc" id="L195">        continueButton.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc bnc" id="L198" title="All 4 branches missed.">                if (selectedTime != null &amp;&amp; onConfirm != null) {</span>
+<span class="nc" id="L199">                    onConfirm.onTimeConfirm(selectedTime);</span>
+                }
+<span class="nc" id="L201">            }</span>
+        });
+        
+        // Guardar referencia a selectionInfoPanel para actualizaciones
+<span class="nc" id="L205">        this.putClientProperty(&quot;selectionInfoPanel&quot;, selectionInfoPanel);</span>
+<span class="nc" id="L206">        this.putClientProperty(&quot;selectionInfoLabel&quot;, selectionInfoLabel);</span>
+        
+<span class="nc" id="L208">        add(header, BorderLayout.NORTH);</span>
+<span class="nc" id="L209">        add(mainContent, BorderLayout.CENTER);</span>
+<span class="nc" id="L210">        add(continueButton, BorderLayout.SOUTH);</span>
+<span class="nc" id="L211">    }</span>
+    
+    private JPanel createTimeSlot(String time, String duration, boolean available) {
+<span class="nc" id="L214">        JPanel panel = new JPanel(new GridLayout(1, 4, 10, 0));</span>
+<span class="nc" id="L215">        panel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L216">        panel.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L217">            BorderFactory.createLineBorder(Color.LIGHT_GRAY),</span>
+<span class="nc" id="L218">            BorderFactory.createEmptyBorder(12, 20, 12, 20)</span>
+        ));
+<span class="nc" id="L220">        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));</span>
+        
+        // Horario
+<span class="nc" id="L223">        JPanel timePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));</span>
+<span class="nc" id="L224">        timePanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L225">        JLabel clockIcon = new JLabel(&quot;🕐&quot;);</span>
+<span class="nc" id="L226">        clockIcon.setFont(new Font(&quot;SansSerif&quot;, Font.PLAIN, 16));</span>
+<span class="nc" id="L227">        JLabel timeLabel = new JLabel(time);</span>
+<span class="nc" id="L228">        timeLabel.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+<span class="nc bnc" id="L229" title="All 2 branches missed.">        timeLabel.setForeground(available ? Color.BLACK : Color.GRAY);</span>
+<span class="nc" id="L230">        timePanel.add(clockIcon);</span>
+<span class="nc" id="L231">        timePanel.add(timeLabel);</span>
+        
+        // Duración
+<span class="nc" id="L234">        JLabel durationLabel = new JLabel(duration);</span>
+<span class="nc" id="L235">        durationLabel.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 14));</span>
+<span class="nc bnc" id="L236" title="All 2 branches missed.">        durationLabel.setForeground(available ? Color.DARK_GRAY : Color.GRAY);</span>
+        
+        // Estado
+<span class="nc" id="L239">        JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));</span>
+<span class="nc" id="L240">        statusPanel.setBackground(Color.WHITE);</span>
+<span class="nc bnc" id="L241" title="All 2 branches missed.">        JLabel statusIcon = new JLabel(available ? &quot;✅&quot; : &quot;❌&quot;);</span>
+<span class="nc" id="L242">        statusIcon.setFont(new Font(&quot;SansSerif&quot;, Font.PLAIN, 16));</span>
+<span class="nc bnc" id="L243" title="All 2 branches missed.">        JLabel statusLabel = new JLabel(available ? &quot;Disponible&quot; : &quot;Ocupado&quot;);</span>
+<span class="nc" id="L244">        statusLabel.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 14));</span>
+<span class="nc bnc" id="L245" title="All 2 branches missed.">        statusLabel.setForeground(available ? new Color(0, 150, 0) : Color.GRAY);</span>
+<span class="nc" id="L246">        statusPanel.add(statusIcon);</span>
+<span class="nc" id="L247">        statusPanel.add(statusLabel);</span>
+        
+        // Radio button de selección
+<span class="nc" id="L250">        JPanel radioPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));</span>
+<span class="nc" id="L251">        radioPanel.setBackground(Color.WHITE);</span>
+        
+<span class="nc bnc" id="L253" title="All 2 branches missed.">        if (available) {</span>
+<span class="nc" id="L254">            JRadioButton radioButton = new JRadioButton();</span>
+<span class="nc" id="L255">            radioButton.setBackground(Color.WHITE);</span>
+<span class="nc" id="L256">            radioButton.setCursor(new Cursor(Cursor.HAND_CURSOR));</span>
+            
+            // Configurar ActionListener para el radio button
+<span class="nc" id="L259">            radioButton.addActionListener(new ActionListener() {</span>
+                @Override
+                public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L262">                    selectedTime = time;</span>
+<span class="nc" id="L263">                    updateContinueButton();</span>
+<span class="nc" id="L264">                    showSelectionInfo(time);</span>
+<span class="nc" id="L265">                }</span>
+            });
+            
+<span class="nc" id="L268">            timeGroup.add(radioButton);</span>
+<span class="nc" id="L269">            timeButtons.add(radioButton);</span>
+<span class="nc" id="L270">            radioPanel.add(radioButton);</span>
+            
+            // Hacer todo el panel clickeable
+<span class="nc" id="L273">            panel.setCursor(new Cursor(Cursor.HAND_CURSOR));</span>
+<span class="nc" id="L274">            panel.addMouseListener(new java.awt.event.MouseAdapter() {</span>
+                public void mouseClicked(java.awt.event.MouseEvent evt) {
+<span class="nc" id="L276">                    radioButton.setSelected(true);</span>
+<span class="nc" id="L277">                    selectedTime = time;</span>
+<span class="nc" id="L278">                    updateContinueButton();</span>
+<span class="nc" id="L279">                    showSelectionInfo(time);</span>
+<span class="nc" id="L280">                }</span>
+            });
+<span class="nc" id="L282">        } else {</span>
+            // Para horarios no disponibles
+<span class="nc" id="L284">            radioPanel.add(new JLabel(&quot;—&quot;));</span>
+<span class="nc" id="L285">            panel.setBackground(new Color(250, 250, 250));</span>
+        }
+        
+        // Agregar componentes al panel
+<span class="nc" id="L289">        panel.add(timePanel);</span>
+<span class="nc" id="L290">        panel.add(durationLabel);</span>
+<span class="nc" id="L291">        panel.add(statusPanel);</span>
+<span class="nc" id="L292">        panel.add(radioPanel);</span>
+        
+<span class="nc" id="L294">        return panel;</span>
+    }
+    
+    private void updateDateDisplay() {
+<span class="nc bnc" id="L298" title="All 2 branches missed.">        if (selectedDate != null) {</span>
+<span class="nc" id="L299">            SimpleDateFormat sdf = new SimpleDateFormat(&quot;EEEE, d 'de' MMMM 'de' yyyy&quot;);</span>
+<span class="nc" id="L300">            String dateString = sdf.format(selectedDate);</span>
+<span class="nc" id="L301">            dateString = dateString.substring(0, 1).toUpperCase() + dateString.substring(1);</span>
+<span class="nc" id="L302">            dateLabel.setText(dateString);</span>
+        }
+<span class="nc" id="L304">    }</span>
+    
+    private void updateContinueButton() {
+<span class="nc bnc" id="L307" title="All 2 branches missed.">        if (selectedTime != null) {</span>
+<span class="nc" id="L308">            continueButton.setText(&quot;Continuar con el horario &quot; + selectedTime);</span>
+<span class="nc" id="L309">            continueButton.setBackground(new Color(34, 139, 34));</span>
+<span class="nc" id="L310">            continueButton.setForeground(Color.WHITE);</span>
+<span class="nc" id="L311">            continueButton.setEnabled(true);</span>
+        } else {
+<span class="nc" id="L313">            continueButton.setText(&quot;Selecciona un horario para continuar&quot;);</span>
+<span class="nc" id="L314">            continueButton.setBackground(new Color(220, 220, 220));</span>
+<span class="nc" id="L315">            continueButton.setForeground(Color.GRAY);</span>
+<span class="nc" id="L316">            continueButton.setEnabled(false);</span>
+        }
+<span class="nc" id="L318">    }</span>
+    
+    private void showSelectionInfo(String time) {
+<span class="nc" id="L321">        JPanel selectionInfoPanel = (JPanel) getClientProperty(&quot;selectionInfoPanel&quot;);</span>
+<span class="nc" id="L322">        JLabel selectionInfoLabel = (JLabel) getClientProperty(&quot;selectionInfoLabel&quot;);</span>
+        
+<span class="nc bnc" id="L324" title="All 4 branches missed.">        if (selectionInfoPanel != null &amp;&amp; selectionInfoLabel != null) {</span>
+<span class="nc" id="L325">            selectionInfoLabel.setText(&quot;Has seleccionado el horario de &lt;strong&gt;&quot; + time + &quot;&lt;/strong&gt;. Haz clic en continuar para proceder.&quot;);</span>
+<span class="nc" id="L326">            selectionInfoPanel.setVisible(true);</span>
+        }
+<span class="nc" id="L328">    }</span>
+    
+    public String getSelectedTime() {
+<span class="nc" id="L331">        return selectedTime;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>App.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Agendamiento de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">lab6Proyecto</a> &gt; <span class="el_source">App.java</span></div><h1>App.java</h1><pre class="source lang-java linenums">package lab6Proyecto;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.Date;
+
+public class App extends JFrame {
+    private CardLayout cardLayout;
+    private JPanel mainPanel;
+    
+    // Pantallas
+    private WelcomeScreen welcomeScreen;
+    private AppointmentCalendar calendarScreen;
+    private TimeSelection timeSelectionScreen;
+    private ConfirmationScreen confirmationScreen;
+    private StaffDashboard staffDashboard;
+    private CRUDAppointmentsPanel crudPanel; // NUEVO: Panel CRUD
+    
+    // Datos de la cita
+    private Date selectedDate;
+    private String selectedTime;
+    
+    // Menú
+    private JMenuBar menuBar;
+    
+<span class="nc" id="L26">    public App() {</span>
+<span class="nc" id="L27">        setTitle(&quot;Sistema de Agendamiento de Citas&quot;);</span>
+<span class="nc" id="L28">        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);</span>
+<span class="nc" id="L29">        setSize(1200, 800);</span>
+<span class="nc" id="L30">        setMinimumSize(new Dimension(800, 600));</span>
+<span class="nc" id="L31">        setLocationRelativeTo(null); // Centrar en pantalla</span>
+        
+        // Crear menú
+<span class="nc" id="L34">        createMenuBar();</span>
+        
+        // Inicializar CardLayout para cambiar entre pantallas
+<span class="nc" id="L37">        cardLayout = new CardLayout();</span>
+<span class="nc" id="L38">        mainPanel = new JPanel(cardLayout);</span>
+        
+        // Crear las pantallas con sus respectivos callbacks
+<span class="nc" id="L41">        welcomeScreen = new WelcomeScreen(new Runnable() {</span>
+            @Override
+            public void run() {
+<span class="nc" id="L44">                handleStartBooking();</span>
+<span class="nc" id="L45">            }</span>
+        });
+        
+<span class="nc" id="L48">        calendarScreen = new AppointmentCalendar(new DateSelectCallback() {</span>
+            @Override
+            public void onDateSelect(Date date) {
+<span class="nc" id="L51">                handleDateSelect(date);</span>
+<span class="nc" id="L52">            }</span>
+        });
+        
+<span class="nc" id="L55">        timeSelectionScreen = new TimeSelection(</span>
+<span class="nc" id="L56">            new Runnable() {</span>
+                @Override
+                public void run() {
+<span class="nc" id="L59">                    handleBackToCalendar();</span>
+<span class="nc" id="L60">                }</span>
+            },
+<span class="nc" id="L62">            new TimeConfirmCallback() {</span>
+                @Override
+                public void onTimeConfirm(String time) {
+<span class="nc" id="L65">                    handleTimeConfirm(time);</span>
+<span class="nc" id="L66">                }</span>
+            }
+        );
+        
+<span class="nc" id="L70">        confirmationScreen = new ConfirmationScreen(new Runnable() {</span>
+            @Override
+            public void run() {
+<span class="nc" id="L73">                handleNewAppointment();</span>
+<span class="nc" id="L74">            }</span>
+        });
+        
+<span class="nc" id="L77">        staffDashboard = new StaffDashboard();</span>
+<span class="nc" id="L78">        crudPanel = new CRUDAppointmentsPanel(); // NUEVO</span>
+        
+        // Agregar todas las pantallas al CardLayout con nombres únicos
+<span class="nc" id="L81">        mainPanel.add(welcomeScreen, &quot;WELCOME&quot;);</span>
+<span class="nc" id="L82">        mainPanel.add(calendarScreen, &quot;CALENDAR&quot;);</span>
+<span class="nc" id="L83">        mainPanel.add(timeSelectionScreen, &quot;TIME_SELECTION&quot;);</span>
+<span class="nc" id="L84">        mainPanel.add(confirmationScreen, &quot;CONFIRMATION&quot;);</span>
+<span class="nc" id="L85">        mainPanel.add(staffDashboard, &quot;STAFF_DASHBOARD&quot;);</span>
+<span class="nc" id="L86">        mainPanel.add(crudPanel, &quot;CRUD_PANEL&quot;); // NUEVO</span>
+        
+        // Agregar el panel principal a la ventana
+<span class="nc" id="L89">        add(mainPanel);</span>
+        
+        // Mostrar pantalla inicial
+<span class="nc" id="L92">        showScreen(&quot;WELCOME&quot;);</span>
+<span class="nc" id="L93">    }</span>
+    
+    /**
+     * Crear la barra de menú
+     */
+    private void createMenuBar() {
+<span class="nc" id="L99">        menuBar = new JMenuBar();</span>
+        
+        // Menú Principal
+<span class="nc" id="L102">        JMenu mainMenu = new JMenu(&quot;Inicio&quot;);</span>
+        
+<span class="nc" id="L104">        JMenuItem homeItem = new JMenuItem(&quot;🏠 Pantalla Principal&quot;);</span>
+<span class="nc" id="L105">        homeItem.addActionListener(e -&gt; showScreen(&quot;WELCOME&quot;));</span>
+        
+<span class="nc" id="L107">        JMenuItem exitItem = new JMenuItem(&quot;🚪 Salir&quot;);</span>
+<span class="nc" id="L108">        exitItem.addActionListener(e -&gt; System.exit(0));</span>
+        
+<span class="nc" id="L110">        mainMenu.add(homeItem);</span>
+<span class="nc" id="L111">        mainMenu.addSeparator();</span>
+<span class="nc" id="L112">        mainMenu.add(exitItem);</span>
+        
+        // Menú de Citas
+<span class="nc" id="L115">        JMenu appointmentsMenu = new JMenu(&quot;Citas&quot;);</span>
+        
+<span class="nc" id="L117">        JMenuItem newAppointmentItem = new JMenuItem(&quot;📅 Nueva Cita&quot;);</span>
+<span class="nc" id="L118">        newAppointmentItem.addActionListener(e -&gt; handleStartBooking());</span>
+        
+<span class="nc" id="L120">        JMenuItem manageAppointmentsItem = new JMenuItem(&quot;⚙️ Gestión de Citas (CRUD)&quot;);</span>
+<span class="nc" id="L121">        manageAppointmentsItem.addActionListener(e -&gt; showCRUDPanel());</span>
+        
+<span class="nc" id="L123">        JMenuItem viewCalendarItem = new JMenuItem(&quot;📅 Ver Calendario&quot;);</span>
+<span class="nc" id="L124">        viewCalendarItem.addActionListener(e -&gt; showScreen(&quot;CALENDAR&quot;));</span>
+        
+<span class="nc" id="L126">        appointmentsMenu.add(newAppointmentItem);</span>
+<span class="nc" id="L127">        appointmentsMenu.add(manageAppointmentsItem);</span>
+<span class="nc" id="L128">        appointmentsMenu.addSeparator();</span>
+<span class="nc" id="L129">        appointmentsMenu.add(viewCalendarItem);</span>
+        
+        // Menú de Personal
+<span class="nc" id="L132">        JMenu staffMenu = new JMenu(&quot;Personal&quot;);</span>
+        
+<span class="nc" id="L134">        JMenuItem dashboardItem = new JMenuItem(&quot;📊 Panel de Atención&quot;);</span>
+<span class="nc" id="L135">        dashboardItem.addActionListener(e -&gt; showScreen(&quot;STAFF_DASHBOARD&quot;));</span>
+        
+<span class="nc" id="L137">        staffMenu.add(dashboardItem);</span>
+        
+        // Menú de Base de Datos
+<span class="nc" id="L140">        JMenu databaseMenu = new JMenu(&quot;Base de Datos&quot;);</span>
+        
+<span class="nc" id="L142">        JMenuItem refreshDBItem = new JMenuItem(&quot;🔄 Refrescar Datos&quot;);</span>
+<span class="nc" id="L143">        refreshDBItem.addActionListener(e -&gt; refreshCRUDPanel());</span>
+        
+<span class="nc" id="L145">        JMenuItem dbStatusItem = new JMenuItem(&quot;📊 Estado de Conexión&quot;);</span>
+<span class="nc" id="L146">        dbStatusItem.addActionListener(e -&gt; showDBStatus());</span>
+        
+<span class="nc" id="L148">        databaseMenu.add(refreshDBItem);</span>
+<span class="nc" id="L149">        databaseMenu.add(dbStatusItem);</span>
+        
+        // Menú de Ayuda
+<span class="nc" id="L152">        JMenu helpMenu = new JMenu(&quot;Ayuda&quot;);</span>
+        
+<span class="nc" id="L154">        JMenuItem aboutItem = new JMenuItem(&quot;ℹ️ Acerca de&quot;);</span>
+<span class="nc" id="L155">        aboutItem.addActionListener(e -&gt; showAboutDialog());</span>
+        
+<span class="nc" id="L157">        helpMenu.add(aboutItem);</span>
+        
+        // Agregar todos los menús
+<span class="nc" id="L160">        menuBar.add(mainMenu);</span>
+<span class="nc" id="L161">        menuBar.add(appointmentsMenu);</span>
+<span class="nc" id="L162">        menuBar.add(staffMenu);</span>
+<span class="nc" id="L163">        menuBar.add(databaseMenu);</span>
+<span class="nc" id="L164">        menuBar.add(Box.createHorizontalGlue()); // Empujar hacia la derecha</span>
+<span class="nc" id="L165">        menuBar.add(helpMenu);</span>
+        
+<span class="nc" id="L167">        setJMenuBar(menuBar);</span>
+<span class="nc" id="L168">    }</span>
+    
+    /**
+     * Método para cambiar entre pantallas
+     * @param screenName Nombre de la pantalla a mostrar
+     */
+    private void showScreen(String screenName) {
+<span class="nc" id="L175">        cardLayout.show(mainPanel, screenName);</span>
+<span class="nc" id="L176">        revalidate();</span>
+<span class="nc" id="L177">        repaint();</span>
+<span class="nc" id="L178">    }</span>
+    
+    /**
+     * Maneja el inicio del proceso de reserva
+     */
+    private void handleStartBooking() {
+<span class="nc" id="L184">        System.out.println(&quot;Iniciando proceso de reserva...&quot;);</span>
+<span class="nc" id="L185">        showScreen(&quot;CALENDAR&quot;);</span>
+<span class="nc" id="L186">    }</span>
+    
+    /**
+     * Maneja la selección de una fecha en el calendario
+     * @param date Fecha seleccionada
+     */
+    private void handleDateSelect(Date date) {
+<span class="nc" id="L193">        System.out.println(&quot;Fecha seleccionada: &quot; + date);</span>
+<span class="nc" id="L194">        this.selectedDate = date;</span>
+        
+        // Pasar la fecha a la pantalla de selección de horarios
+<span class="nc bnc" id="L197" title="All 2 branches missed.">        if (timeSelectionScreen != null) {</span>
+<span class="nc" id="L198">            timeSelectionScreen.setSelectedDate(date);</span>
+        }
+        
+        // Ir a la pantalla de selección de horarios
+<span class="nc" id="L202">        showScreen(&quot;TIME_SELECTION&quot;);</span>
+<span class="nc" id="L203">    }</span>
+    
+    /**
+     * Maneja el regreso al calendario desde la selección de horarios
+     */
+    private void handleBackToCalendar() {
+<span class="nc" id="L209">        System.out.println(&quot;Volviendo al calendario...&quot;);</span>
+<span class="nc" id="L210">        this.selectedDate = null;</span>
+<span class="nc" id="L211">        this.selectedTime = null;</span>
+<span class="nc" id="L212">        showScreen(&quot;CALENDAR&quot;);</span>
+<span class="nc" id="L213">    }</span>
+    
+    /**
+     * Maneja la confirmación de un horario seleccionado
+     * @param time Horario seleccionado
+     */
+    private void handleTimeConfirm(String time) {
+<span class="nc" id="L220">        System.out.println(&quot;Horario confirmado: &quot; + time);</span>
+<span class="nc" id="L221">        this.selectedTime = time;</span>
+        
+        // Pasar los datos a la pantalla de confirmación
+<span class="nc bnc" id="L224" title="All 2 branches missed.">        if (confirmationScreen != null) {</span>
+<span class="nc" id="L225">            confirmationScreen.setAppointmentData(selectedDate, time);</span>
+        }
+        
+        // Ir a la pantalla de confirmación
+<span class="nc" id="L229">        showScreen(&quot;CONFIRMATION&quot;);</span>
+<span class="nc" id="L230">    }</span>
+    
+    /**
+     * Maneja la creación de una nueva cita
+     */
+    private void handleNewAppointment() {
+<span class="nc" id="L236">        System.out.println(&quot;Creando nueva cita...&quot;);</span>
+<span class="nc" id="L237">        this.selectedDate = null;</span>
+<span class="nc" id="L238">        this.selectedTime = null;</span>
+<span class="nc" id="L239">        showScreen(&quot;WELCOME&quot;);</span>
+<span class="nc" id="L240">    }</span>
+    
+    /**
+     * Muestra el panel CRUD
+     */
+    private void showCRUDPanel() {
+<span class="nc" id="L246">        crudPanel.refreshData();</span>
+<span class="nc" id="L247">        showScreen(&quot;CRUD_PANEL&quot;);</span>
+<span class="nc" id="L248">    }</span>
+    
+    /**
+     * Refresca el panel CRUD
+     */
+    private void refreshCRUDPanel() {
+<span class="nc bnc" id="L254" title="All 2 branches missed.">        if (crudPanel != null) {</span>
+<span class="nc" id="L255">            crudPanel.refreshData();</span>
+<span class="nc" id="L256">            JOptionPane.showMessageDialog(this,</span>
+                &quot;Datos actualizados correctamente&quot;,
+                &quot;Actualización&quot;,
+                JOptionPane.INFORMATION_MESSAGE);
+        }
+<span class="nc" id="L261">    }</span>
+    
+    /**
+     * Muestra el estado de la conexión a MongoDB
+     */
+    private void showDBStatus() {
+<span class="nc" id="L267">        MongoDBConnection db = MongoDBConnection.getInstance();</span>
+<span class="nc" id="L268">        boolean isConnected = db.isConnected();</span>
+        
+<span class="nc bnc" id="L270" title="All 2 branches missed.">        String status = isConnected ? </span>
+<span class="nc" id="L271">            &quot;✅ Conexión a MongoDB establecida correctamente&quot; :</span>
+<span class="nc" id="L272">            &quot;❌ Error de conexión a MongoDB&quot;;</span>
+        
+<span class="nc" id="L274">        JOptionPane.showMessageDialog(this,</span>
+            status + &quot;\nBase de datos: sistema_citas\nColección: citas&quot;,
+            &quot;Estado de Base de Datos&quot;,
+<span class="nc bnc" id="L277" title="All 2 branches missed.">            isConnected ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE);</span>
+<span class="nc" id="L278">    }</span>
+    
+    /**
+     * Muestra el diálogo Acerca de
+     */
+    private void showAboutDialog() {
+<span class="nc" id="L284">        String aboutText = &quot;Sistema de Agendamiento de Citas\n&quot; +</span>
+                          &quot;Versión 2.0 con MongoDB\n&quot; +
+                          &quot;Desarrollado para Laboratorio 6\n\n&quot; +
+                          &quot;Funcionalidades:\n&quot; +
+                          &quot;• Gestión completa de citas (CRUD)\n&quot; +
+                          &quot;• Calendario interactivo\n&quot; +
+                          &quot;• Selección de horarios\n&quot; +
+                          &quot;• Confirmación de citas\n&quot; +
+                          &quot;• Panel de personal\n&quot; +
+                          &quot;• Base de datos MongoDB\n\n&quot; +
+                          &quot;© 2024 - Todos los derechos reservados&quot;;
+        
+<span class="nc" id="L296">        JOptionPane.showMessageDialog(this,</span>
+            aboutText,
+            &quot;Acerca del Sistema&quot;,
+            JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L300">    }</span>
+    
+    /**
+     * Método para mostrar el panel del personal (si se necesita)
+     */
+    public void showStaffDashboard() {
+<span class="nc" id="L306">        showScreen(&quot;STAFF_DASHBOARD&quot;);</span>
+<span class="nc" id="L307">    }</span>
+    
+    /**
+     * Interfaz para el callback de selección de fecha
+     */
+    @FunctionalInterface
+    public interface DateSelectCallback {
+        void onDateSelect(Date date);
+    }
+    
+    /**
+     * Interfaz para el callback de confirmación de horario
+     */
+    @FunctionalInterface
+    public interface TimeConfirmCallback {
+        void onTimeConfirm(String time);
+    }
+    
+    /**
+     * Método principal para probar la aplicación
+     */
+    public static void main(String[] args) {
+        // Usar invokeLater para asegurar que la GUI se cree en el EDT
+<span class="nc" id="L330">        SwingUtilities.invokeLater(new Runnable() {</span>
+            @Override
+            public void run() {
+                try {
+                    // Establecer el look and feel del sistema
+<span class="nc" id="L335">                    UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());</span>
+<span class="nc" id="L336">                } catch (Exception e) {</span>
+<span class="nc" id="L337">                    e.printStackTrace();</span>
+<span class="nc" id="L338">                }</span>
+                
+                // Crear y mostrar la ventana principal
+<span class="nc" id="L341">                App app = new App();</span>
+<span class="nc" id="L342">                app.setVisible(true);</span>
+                
+                // Mensaje de consola
+<span class="nc" id="L345">                System.out.println(&quot;Sistema de Agendamiento de Citas iniciado&quot;);</span>
+<span class="nc" id="L346">                System.out.println(&quot;=========================================&quot;);</span>
+<span class="nc" id="L347">                System.out.println(&quot;Versión 2.0 con MongoDB CRUD&quot;);</span>
+<span class="nc" id="L348">                System.out.println(&quot;Base de datos: sistema_citas&quot;);</span>
+                
+                // Verificar conexión a MongoDB
+<span class="nc" id="L351">                MongoDBConnection db = MongoDBConnection.getInstance();</span>
+<span class="nc bnc" id="L352" title="All 2 branches missed.">                if (db.isConnected()) {</span>
+<span class="nc" id="L353">                    System.out.println(&quot;✅ Conexión a MongoDB establecida&quot;);</span>
+                } else {
+<span class="nc" id="L355">                    System.out.println(&quot;⚠️  Advertencia: Problema con conexión a MongoDB&quot;);</span>
+<span class="nc" id="L356">                    System.out.println(&quot;Por favor, asegúrese de que MongoDB esté corriendo en localhost:27017&quot;);</span>
+                }
+<span class="nc" id="L358">                System.out.println(&quot;=========================================&quot;);</span>
+<span class="nc" id="L359">            }</span>
+        });
+<span class="nc" id="L361">    }</span>
+    
+    // Métodos getter para acceder a los datos si es necesario
+    
+    public Date getSelectedDate() {
+<span class="nc" id="L366">        return selectedDate;</span>
+    }
+    
+    public String getSelectedTime() {
+<span class="nc" id="L370">        return selectedTime;</span>
+    }
+    
+    public WelcomeScreen getWelcomeScreen() {
+<span class="nc" id="L374">        return welcomeScreen;</span>
+    }
+    
+    public AppointmentCalendar getCalendarScreen() {
+<span class="nc" id="L378">        return calendarScreen;</span>
+    }
+    
+    public TimeSelection getTimeSelectionScreen() {
+<span class="nc" id="L382">        return timeSelectionScreen;</span>
+    }
+    
+    public ConfirmationScreen getConfirmationScreen() {
+<span class="nc" id="L386">        return confirmationScreen;</span>
+    }
+    
+    public StaffDashboard getStaffDashboard() {
+<span class="nc" id="L390">        return staffDashboard;</span>
+    }
+    
+    public CRUDAppointmentsPanel getCrudPanel() {
+<span class="nc" id="L394">        return crudPanel;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConfirmationScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Agendamiento de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">lab6Proyecto</a> &gt; <span class="el_source">ConfirmationScreen.java</span></div><h1>ConfirmationScreen.java</h1><pre class="source lang-java linenums">package lab6Proyecto;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+public class ConfirmationScreen extends JPanel {
+    private Date appointmentDate;
+    private String appointmentTime;
+    private String appointmentNumber;
+    private JLabel confirmationLabel;
+    private JLabel dateLabel;
+    private JLabel timeLabel;
+    private JLabel appointmentNumberLabel;
+    private JLabel[] tipLabels;
+    private Runnable onNewAppointment;
+    
+    // Nuevas variables para evitar ClassCastException
+    private JPanel dateDetailPanel;
+    private JPanel timeDetailPanel;
+    
+<span class="nc" id="L26">    public ConfirmationScreen(Runnable onNewAppointment) {</span>
+<span class="nc" id="L27">        this.onNewAppointment = onNewAppointment;</span>
+<span class="nc" id="L28">        this.appointmentNumber = &quot;CITA-&quot; + (System.currentTimeMillis() % 1000000);</span>
+<span class="nc" id="L29">        this.tipLabels = new JLabel[3];</span>
+        
+<span class="nc" id="L31">        setLayout(new BorderLayout());</span>
+<span class="nc" id="L32">        setBackground(Color.WHITE);</span>
+        
+<span class="nc" id="L34">        initializeUI();</span>
+<span class="nc" id="L35">    }</span>
+    
+    public void setAppointmentData(Date date, String time) {
+<span class="nc" id="L38">        this.appointmentDate = date;</span>
+<span class="nc" id="L39">        this.appointmentTime = time;</span>
+<span class="nc" id="L40">        updateDisplay();</span>
+<span class="nc" id="L41">    }</span>
+    
+    private void initializeUI() {
+        // Panel principal con scroll
+<span class="nc" id="L45">        JPanel mainPanel = new JPanel();</span>
+<span class="nc" id="L46">        mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L47">        mainPanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L48">        mainPanel.setBorder(BorderFactory.createEmptyBorder(30, 20, 30, 20));</span>
+        
+        // Encabezado
+<span class="nc" id="L51">        JPanel header = new JPanel();</span>
+<span class="nc" id="L52">        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L53">        header.setBackground(Color.WHITE);</span>
+<span class="nc" id="L54">        header.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L55">        header.setMaximumSize(new Dimension(600, 200));</span>
+        
+<span class="nc" id="L57">        JLabel title = new JLabel(&quot;Confirmación de Cita&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L58">        title.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 24));</span>
+<span class="nc" id="L59">        title.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+        
+<span class="nc" id="L61">        header.add(Box.createVerticalStrut(20));</span>
+<span class="nc" id="L62">        header.add(title);</span>
+<span class="nc" id="L63">        header.add(Box.createVerticalStrut(30));</span>
+        
+        // Icono de éxito
+<span class="nc" id="L66">        JPanel iconPanel = new JPanel();</span>
+<span class="nc" id="L67">        iconPanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L68">        iconPanel.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L69">        JLabel successIcon = new JLabel(&quot;✅&quot;);</span>
+<span class="nc" id="L70">        successIcon.setFont(new Font(&quot;SansSerif&quot;, Font.PLAIN, 80));</span>
+<span class="nc" id="L71">        iconPanel.add(successIcon);</span>
+        
+        // Mensaje de éxito
+<span class="nc" id="L74">        JPanel messagePanel = new JPanel();</span>
+<span class="nc" id="L75">        messagePanel.setLayout(new BoxLayout(messagePanel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L76">        messagePanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L77">        messagePanel.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L78">        messagePanel.setMaximumSize(new Dimension(500, 150));</span>
+        
+<span class="nc" id="L80">        JLabel successTitle = new JLabel(&quot;¡Cita registrada con éxito!&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L81">        successTitle.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 20));</span>
+<span class="nc" id="L82">        successTitle.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+        
+<span class="nc" id="L84">        JLabel successMessage = new JLabel(&quot;&lt;html&gt;&lt;center&gt;Tu cita ha sido confirmada. Recibirás una notificación recordatoria antes de la fecha programada.&lt;/center&gt;&lt;/html&gt;&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L85">        successMessage.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L86">        successMessage.setForeground(Color.DARK_GRAY);</span>
+<span class="nc" id="L87">        successMessage.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+        
+<span class="nc" id="L89">        messagePanel.add(successTitle);</span>
+<span class="nc" id="L90">        messagePanel.add(Box.createVerticalStrut(10));</span>
+<span class="nc" id="L91">        messagePanel.add(successMessage);</span>
+        
+        // Resumen de la cita
+<span class="nc" id="L94">        JPanel summaryPanel = createSummaryPanel();</span>
+<span class="nc" id="L95">        summaryPanel.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+        
+        // Información importante
+<span class="nc" id="L98">        JPanel infoPanel = createInfoPanel();</span>
+<span class="nc" id="L99">        infoPanel.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+        
+        // Botones de acción
+<span class="nc" id="L102">        JPanel buttonsPanel = new JPanel();</span>
+<span class="nc" id="L103">        buttonsPanel.setLayout(new BoxLayout(buttonsPanel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L104">        buttonsPanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L105">        buttonsPanel.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L106">        buttonsPanel.setMaximumSize(new Dimension(400, 150));</span>
+        
+        // Botón principal
+<span class="nc" id="L109">        JButton homeButton = new JButton(&quot;🏠 Volver a la pantalla principal&quot;);</span>
+<span class="nc" id="L110">        homeButton.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 14));</span>
+<span class="nc" id="L111">        homeButton.setBackground(new Color(34, 139, 34));</span>
+<span class="nc" id="L112">        homeButton.setForeground(Color.WHITE);</span>
+<span class="nc" id="L113">        homeButton.setFocusPainted(false);</span>
+<span class="nc" id="L114">        homeButton.setBorder(BorderFactory.createEmptyBorder(12, 30, 12, 30));</span>
+<span class="nc" id="L115">        homeButton.setCursor(new Cursor(Cursor.HAND_CURSOR));</span>
+<span class="nc" id="L116">        homeButton.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L117">        homeButton.setMaximumSize(new Dimension(400, 50));</span>
+<span class="nc" id="L118">        homeButton.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc bnc" id="L121" title="All 2 branches missed.">                if (onNewAppointment != null) {</span>
+<span class="nc" id="L122">                    onNewAppointment.run();</span>
+                }
+<span class="nc" id="L124">            }</span>
+        });
+        
+        // Botón secundario
+<span class="nc" id="L128">        JButton newAppointmentButton = new JButton(&quot;📅 Agendar otra cita&quot;);</span>
+<span class="nc" id="L129">        newAppointmentButton.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 14));</span>
+<span class="nc" id="L130">        newAppointmentButton.setBackground(Color.WHITE);</span>
+<span class="nc" id="L131">        newAppointmentButton.setForeground(Color.DARK_GRAY);</span>
+<span class="nc" id="L132">        newAppointmentButton.setFocusPainted(false);</span>
+<span class="nc" id="L133">        newAppointmentButton.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L134">            BorderFactory.createLineBorder(Color.LIGHT_GRAY),</span>
+<span class="nc" id="L135">            BorderFactory.createEmptyBorder(10, 30, 10, 30)</span>
+        ));
+<span class="nc" id="L137">        newAppointmentButton.setCursor(new Cursor(Cursor.HAND_CURSOR));</span>
+<span class="nc" id="L138">        newAppointmentButton.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L139">        newAppointmentButton.setMaximumSize(new Dimension(400, 50));</span>
+<span class="nc" id="L140">        newAppointmentButton.addActionListener(new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc bnc" id="L143" title="All 2 branches missed.">                if (onNewAppointment != null) {</span>
+<span class="nc" id="L144">                    onNewAppointment.run();</span>
+                }
+<span class="nc" id="L146">            }</span>
+        });
+        
+<span class="nc" id="L149">        buttonsPanel.add(homeButton);</span>
+<span class="nc" id="L150">        buttonsPanel.add(Box.createVerticalStrut(10));</span>
+<span class="nc" id="L151">        buttonsPanel.add(newAppointmentButton);</span>
+        
+        // Footer
+<span class="nc" id="L154">        JPanel footer = new JPanel();</span>
+<span class="nc" id="L155">        footer.setBackground(Color.WHITE);</span>
+<span class="nc" id="L156">        footer.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Color.LIGHT_GRAY));</span>
+<span class="nc" id="L157">        footer.setAlignmentX(Component.CENTER_ALIGNMENT);</span>
+<span class="nc" id="L158">        JLabel footerText = new JLabel(&quot;¿Necesitas ayuda? Contáctanos al (123) 456-7890 o info@ejemplo.com&quot;);</span>
+<span class="nc" id="L159">        footerText.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L160">        footerText.setForeground(Color.GRAY);</span>
+<span class="nc" id="L161">        footer.add(footerText);</span>
+        
+        // Agregar todo al panel principal
+<span class="nc" id="L164">        mainPanel.add(header);</span>
+<span class="nc" id="L165">        mainPanel.add(iconPanel);</span>
+<span class="nc" id="L166">        mainPanel.add(Box.createVerticalStrut(20));</span>
+<span class="nc" id="L167">        mainPanel.add(messagePanel);</span>
+<span class="nc" id="L168">        mainPanel.add(Box.createVerticalStrut(30));</span>
+<span class="nc" id="L169">        mainPanel.add(summaryPanel);</span>
+<span class="nc" id="L170">        mainPanel.add(Box.createVerticalStrut(20));</span>
+<span class="nc" id="L171">        mainPanel.add(infoPanel);</span>
+<span class="nc" id="L172">        mainPanel.add(Box.createVerticalStrut(30));</span>
+<span class="nc" id="L173">        mainPanel.add(buttonsPanel);</span>
+<span class="nc" id="L174">        mainPanel.add(Box.createVerticalGlue());</span>
+<span class="nc" id="L175">        mainPanel.add(footer);</span>
+        
+        // Scroll pane
+<span class="nc" id="L178">        JScrollPane scrollPane = new JScrollPane(mainPanel);</span>
+<span class="nc" id="L179">        scrollPane.setBorder(BorderFactory.createEmptyBorder());</span>
+<span class="nc" id="L180">        scrollPane.getVerticalScrollBar().setUnitIncrement(16);</span>
+        
+<span class="nc" id="L182">        add(scrollPane, BorderLayout.CENTER);</span>
+<span class="nc" id="L183">    }</span>
+    
+    private JPanel createSummaryPanel() {
+<span class="nc" id="L186">        JPanel panel = new JPanel();</span>
+<span class="nc" id="L187">        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L188">        panel.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L189">            BorderFactory.createLineBorder(Color.LIGHT_GRAY),</span>
+<span class="nc" id="L190">            BorderFactory.createEmptyBorder(20, 20, 20, 20)</span>
+        ));
+<span class="nc" id="L192">        panel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L193">        panel.setMaximumSize(new Dimension(600, 400));</span>
+        
+        // Título del resumen
+<span class="nc" id="L196">        JLabel summaryTitle = new JLabel(&quot;Resumen de tu cita&quot;);</span>
+<span class="nc" id="L197">        summaryTitle.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 18));</span>
+<span class="nc" id="L198">        summaryTitle.setAlignmentX(Component.LEFT_ALIGNMENT);</span>
+        
+        // Número de confirmación
+<span class="nc" id="L201">        appointmentNumberLabel = new JLabel(&quot;Número de confirmación: &quot; + appointmentNumber);</span>
+<span class="nc" id="L202">        appointmentNumberLabel.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L203">        appointmentNumberLabel.setForeground(Color.GRAY);</span>
+<span class="nc" id="L204">        appointmentNumberLabel.setAlignmentX(Component.LEFT_ALIGNMENT);</span>
+        
+<span class="nc" id="L206">        panel.add(summaryTitle);</span>
+<span class="nc" id="L207">        panel.add(Box.createVerticalStrut(10));</span>
+<span class="nc" id="L208">        panel.add(appointmentNumberLabel);</span>
+<span class="nc" id="L209">        panel.add(Box.createVerticalStrut(20));</span>
+        
+        // Detalles de la cita
+<span class="nc" id="L212">        JPanel detailsPanel = new JPanel();</span>
+<span class="nc" id="L213">        detailsPanel.setLayout(new BoxLayout(detailsPanel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L214">        detailsPanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L215">        detailsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);</span>
+        
+        // Fecha - VERSIÓN SIMPLIFICADA
+<span class="nc" id="L218">        dateDetailPanel = createDetailItem(&quot;📅&quot;, &quot;Fecha de la cita&quot;, &quot;Selecciona una fecha&quot;);</span>
+<span class="nc" id="L219">        detailsPanel.add(dateDetailPanel);</span>
+<span class="nc" id="L220">        detailsPanel.add(Box.createVerticalStrut(15));</span>
+        
+        // Horario - VERSIÓN SIMPLIFICADA
+<span class="nc" id="L223">        timeDetailPanel = createDetailItem(&quot;🕐&quot;, &quot;Horario&quot;, &quot;Selecciona un horario&quot;);</span>
+<span class="nc" id="L224">        detailsPanel.add(timeDetailPanel);</span>
+<span class="nc" id="L225">        detailsPanel.add(Box.createVerticalStrut(15));</span>
+        
+        // Estado - VERSIÓN SIMPLIFICADA
+<span class="nc" id="L228">        JPanel statusDetail = createStatusItem();</span>
+<span class="nc" id="L229">        detailsPanel.add(statusDetail);</span>
+        
+<span class="nc" id="L231">        panel.add(detailsPanel);</span>
+        
+<span class="nc" id="L233">        return panel;</span>
+    }
+    
+    private JPanel createDetailItem(String icon, String title, String value) {
+<span class="nc" id="L237">        JPanel panel = new JPanel(new BorderLayout(15, 0));</span>
+<span class="nc" id="L238">        panel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L239">        panel.setMaximumSize(new Dimension(550, 70));</span>
+        
+        // Icono
+<span class="nc" id="L242">        JLabel iconLabel = new JLabel(icon);</span>
+<span class="nc" id="L243">        iconLabel.setFont(new Font(&quot;SansSerif&quot;, Font.PLAIN, 24));</span>
+<span class="nc" id="L244">        iconLabel.setPreferredSize(new Dimension(50, 50));</span>
+        
+<span class="nc" id="L246">        JPanel iconContainer = new JPanel();</span>
+<span class="nc" id="L247">        iconContainer.setBackground(new Color(240, 255, 240));</span>
+<span class="nc" id="L248">        iconContainer.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+<span class="nc" id="L249">        iconContainer.add(iconLabel);</span>
+        
+        // Contenido
+<span class="nc" id="L252">        JPanel contentPanel = new JPanel();</span>
+<span class="nc" id="L253">        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L254">        contentPanel.setBackground(Color.WHITE);</span>
+        
+<span class="nc" id="L256">        JLabel titleLabel = new JLabel(title);</span>
+<span class="nc" id="L257">        titleLabel.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L258">        titleLabel.setForeground(Color.GRAY);</span>
+        
+<span class="nc" id="L260">        JLabel valueLabel = new JLabel(value);</span>
+<span class="nc" id="L261">        valueLabel.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+<span class="nc" id="L262">        valueLabel.setForeground(Color.BLACK);</span>
+        
+<span class="nc" id="L264">        contentPanel.add(titleLabel);</span>
+<span class="nc" id="L265">        contentPanel.add(Box.createVerticalStrut(5));</span>
+<span class="nc" id="L266">        contentPanel.add(valueLabel);</span>
+        
+<span class="nc" id="L268">        panel.add(iconContainer, BorderLayout.WEST);</span>
+<span class="nc" id="L269">        panel.add(contentPanel, BorderLayout.CENTER);</span>
+        
+        // Guardar referencia al valueLabel si es fecha u hora
+<span class="nc bnc" id="L272" title="All 2 branches missed.">        if (title.equals(&quot;Fecha de la cita&quot;)) {</span>
+<span class="nc" id="L273">            dateLabel = valueLabel;</span>
+<span class="nc bnc" id="L274" title="All 2 branches missed.">        } else if (title.equals(&quot;Horario&quot;)) {</span>
+<span class="nc" id="L275">            timeLabel = valueLabel;</span>
+        }
+        
+<span class="nc" id="L278">        return panel;</span>
+    }
+    
+    private JPanel createStatusItem() {
+<span class="nc" id="L282">        JPanel panel = new JPanel(new BorderLayout(15, 0));</span>
+<span class="nc" id="L283">        panel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L284">        panel.setMaximumSize(new Dimension(550, 70));</span>
+        
+        // Icono
+<span class="nc" id="L287">        JLabel iconLabel = new JLabel(&quot;✅&quot;);</span>
+<span class="nc" id="L288">        iconLabel.setFont(new Font(&quot;SansSerif&quot;, Font.PLAIN, 24));</span>
+<span class="nc" id="L289">        iconLabel.setPreferredSize(new Dimension(50, 50));</span>
+        
+<span class="nc" id="L291">        JPanel iconContainer = new JPanel();</span>
+<span class="nc" id="L292">        iconContainer.setBackground(new Color(240, 255, 240));</span>
+<span class="nc" id="L293">        iconContainer.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+<span class="nc" id="L294">        iconContainer.add(iconLabel);</span>
+        
+        // Contenido
+<span class="nc" id="L297">        JPanel contentPanel = new JPanel();</span>
+<span class="nc" id="L298">        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L299">        contentPanel.setBackground(Color.WHITE);</span>
+        
+<span class="nc" id="L301">        JLabel titleLabel = new JLabel(&quot;Estado&quot;);</span>
+<span class="nc" id="L302">        titleLabel.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L303">        titleLabel.setForeground(Color.GRAY);</span>
+        
+        // Badge de estado
+<span class="nc" id="L306">        JPanel badgePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));</span>
+<span class="nc" id="L307">        badgePanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L308">        JLabel badge = new JLabel(&quot;Confirmada&quot;);</span>
+<span class="nc" id="L309">        badge.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L310">        badge.setForeground(new Color(0, 100, 0));</span>
+<span class="nc" id="L311">        badge.setBackground(new Color(220, 255, 220));</span>
+<span class="nc" id="L312">        badge.setOpaque(true);</span>
+<span class="nc" id="L313">        badge.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L314">            BorderFactory.createLineBorder(new Color(180, 230, 180)),</span>
+<span class="nc" id="L315">            BorderFactory.createEmptyBorder(5, 15, 5, 15)</span>
+        ));
+<span class="nc" id="L317">        badgePanel.add(badge);</span>
+        
+<span class="nc" id="L319">        contentPanel.add(titleLabel);</span>
+<span class="nc" id="L320">        contentPanel.add(Box.createVerticalStrut(5));</span>
+<span class="nc" id="L321">        contentPanel.add(badgePanel);</span>
+        
+<span class="nc" id="L323">        panel.add(iconContainer, BorderLayout.WEST);</span>
+<span class="nc" id="L324">        panel.add(contentPanel, BorderLayout.CENTER);</span>
+        
+<span class="nc" id="L326">        return panel;</span>
+    }
+    
+    private JPanel createInfoPanel() {
+<span class="nc" id="L330">        JPanel panel = new JPanel();</span>
+<span class="nc" id="L331">        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L332">        panel.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L333">            BorderFactory.createLineBorder(new Color(173, 216, 230)),</span>
+<span class="nc" id="L334">            BorderFactory.createEmptyBorder(20, 20, 20, 20)</span>
+        ));
+<span class="nc" id="L336">        panel.setBackground(new Color(240, 248, 255));</span>
+<span class="nc" id="L337">        panel.setMaximumSize(new Dimension(600, 200));</span>
+        
+<span class="nc" id="L339">        JLabel title = new JLabel(&quot;Información importante&quot;);</span>
+<span class="nc" id="L340">        title.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+<span class="nc" id="L341">        title.setForeground(new Color(0, 0, 139));</span>
+<span class="nc" id="L342">        title.setAlignmentX(Component.LEFT_ALIGNMENT);</span>
+        
+<span class="nc" id="L344">        panel.add(title);</span>
+<span class="nc" id="L345">        panel.add(Box.createVerticalStrut(15));</span>
+        
+        // Lista de tips
+<span class="nc" id="L348">        String[] tips = {</span>
+            &quot;• Por favor, llega 10 minutos antes de tu cita&quot;,
+            &quot;• Si necesitas cancelar o reprogramar, hazlo con al menos 24 horas de anticipación&quot;,
+            &quot;• Guarda tu número de confirmación: &quot; + appointmentNumber
+        };
+        
+<span class="nc bnc" id="L354" title="All 2 branches missed.">        for (int i = 0; i &lt; tips.length; i++) {</span>
+<span class="nc" id="L355">            tipLabels[i] = new JLabel(tips[i]);</span>
+<span class="nc" id="L356">            tipLabels[i].setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 13));</span>
+<span class="nc" id="L357">            tipLabels[i].setForeground(new Color(0, 0, 139));</span>
+<span class="nc" id="L358">            tipLabels[i].setAlignmentX(Component.LEFT_ALIGNMENT);</span>
+<span class="nc" id="L359">            panel.add(tipLabels[i]);</span>
+            
+<span class="nc bnc" id="L361" title="All 2 branches missed.">            if (i &lt; tips.length - 1) {</span>
+<span class="nc" id="L362">                panel.add(Box.createVerticalStrut(8));</span>
+            }
+        }
+        
+<span class="nc" id="L366">        return panel;</span>
+    }
+    
+    private void updateDisplay() {
+<span class="nc bnc" id="L370" title="All 4 branches missed.">        if (appointmentDate != null &amp;&amp; dateLabel != null) {</span>
+<span class="nc" id="L371">            SimpleDateFormat sdf = new SimpleDateFormat(&quot;EEEE, d 'de' MMMM 'de' yyyy&quot;);</span>
+<span class="nc" id="L372">            String dateString = sdf.format(appointmentDate);</span>
+<span class="nc" id="L373">            dateString = dateString.substring(0, 1).toUpperCase() + dateString.substring(1);</span>
+<span class="nc" id="L374">            dateLabel.setText(dateString);</span>
+        }
+        
+<span class="nc bnc" id="L377" title="All 4 branches missed.">        if (appointmentTime != null &amp;&amp; timeLabel != null) {</span>
+<span class="nc" id="L378">            timeLabel.setText(appointmentTime);</span>
+        }
+        
+        // Actualizar el tip con el número de confirmación
+<span class="nc bnc" id="L382" title="All 6 branches missed.">        if (tipLabels != null &amp;&amp; tipLabels.length &gt; 2 &amp;&amp; tipLabels[2] != null) {</span>
+<span class="nc" id="L383">            tipLabels[2].setText(&quot;• Guarda tu número de confirmación: &quot; + appointmentNumber);</span>
+        }
+        
+<span class="nc" id="L386">        revalidate();</span>
+<span class="nc" id="L387">        repaint();</span>
+<span class="nc" id="L388">    }</span>
+    
+    public String getAppointmentNumber() {
+<span class="nc" id="L391">        return appointmentNumber;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

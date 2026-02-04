@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppointmentCalendar.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Agendamiento de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">lab6Proyecto</a> &gt; <span class="el_source">AppointmentCalendar.java</span></div><h1>AppointmentCalendar.java</h1><pre class="source lang-java linenums">package lab6Proyecto;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+
+public class AppointmentCalendar extends JPanel {
+    private Calendar currentDate;
+    private JLabel monthLabel;
+    private JPanel calendarGrid;
+    private List&lt;CalendarDay&gt; days;
+    private App.DateSelectCallback onDateSelect;
+    
+<span class="nc" id="L21">    public AppointmentCalendar(App.DateSelectCallback onDateSelect) {</span>
+<span class="nc" id="L22">        this.onDateSelect = onDateSelect;</span>
+<span class="nc" id="L23">        this.currentDate = Calendar.getInstance();</span>
+<span class="nc" id="L24">        this.days = new ArrayList&lt;&gt;();</span>
+        
+<span class="nc" id="L26">        setLayout(new BorderLayout());</span>
+<span class="nc" id="L27">        setBackground(Color.WHITE);</span>
+        
+<span class="nc" id="L29">        initializeUI();</span>
+<span class="nc" id="L30">        updateCalendar();</span>
+<span class="nc" id="L31">    }</span>
+    
+    private void initializeUI() {
+        // Encabezado
+<span class="nc" id="L35">        JPanel header = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L36">        header.setBackground(Color.WHITE);</span>
+<span class="nc" id="L37">        header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.LIGHT_GRAY));</span>
+<span class="nc" id="L38">        header.setPreferredSize(new Dimension(getWidth(), 100));</span>
+        
+<span class="nc" id="L40">        JLabel title = new JLabel(&quot;Consulta de Fechas Disponibles&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L41">        title.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 20));</span>
+        
+<span class="nc" id="L43">        JLabel subtitle = new JLabel(&quot;Selecciona una fecha para ver los horarios disponibles&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L44">        subtitle.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L45">        subtitle.setForeground(Color.GRAY);</span>
+        
+<span class="nc" id="L47">        JPanel titlePanel = new JPanel();</span>
+<span class="nc" id="L48">        titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L49">        titlePanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L50">        titlePanel.add(Box.createVerticalStrut(10));</span>
+<span class="nc" id="L51">        titlePanel.add(title);</span>
+<span class="nc" id="L52">        titlePanel.add(subtitle);</span>
+<span class="nc" id="L53">        titlePanel.add(Box.createVerticalStrut(10));</span>
+        
+<span class="nc" id="L55">        header.add(titlePanel, BorderLayout.CENTER);</span>
+        
+        // Navegación del mes
+<span class="nc" id="L58">        JPanel navigationPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L59">        navigationPanel.setBackground(new Color(240, 240, 240));</span>
+<span class="nc" id="L60">        navigationPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));</span>
+        
+<span class="nc" id="L62">        JButton prevButton = createNavigationButton(&quot;← Anterior&quot;, new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L65">                currentDate.add(Calendar.MONTH, -1);</span>
+<span class="nc" id="L66">                updateCalendar();</span>
+<span class="nc" id="L67">            }</span>
+        });
+        
+<span class="nc" id="L70">        JButton nextButton = createNavigationButton(&quot;Siguiente →&quot;, new ActionListener() {</span>
+            @Override
+            public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L73">                currentDate.add(Calendar.MONTH, 1);</span>
+<span class="nc" id="L74">                updateCalendar();</span>
+<span class="nc" id="L75">            }</span>
+        });
+        
+<span class="nc" id="L78">        monthLabel = new JLabel(&quot;&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L79">        monthLabel.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 18));</span>
+<span class="nc" id="L80">        monthLabel.setForeground(new Color(0, 100, 0));</span>
+        
+<span class="nc" id="L82">        navigationPanel.add(prevButton, BorderLayout.WEST);</span>
+<span class="nc" id="L83">        navigationPanel.add(monthLabel, BorderLayout.CENTER);</span>
+<span class="nc" id="L84">        navigationPanel.add(nextButton, BorderLayout.EAST);</span>
+        
+        // Grid del calendario
+<span class="nc" id="L87">        calendarGrid = new JPanel(new GridLayout(0, 7, 1, 1));</span>
+<span class="nc" id="L88">        calendarGrid.setBackground(Color.WHITE);</span>
+<span class="nc" id="L89">        calendarGrid.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+        
+        // Panel principal
+<span class="nc" id="L92">        JPanel mainPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L93">        mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));</span>
+<span class="nc" id="L94">        mainPanel.add(navigationPanel, BorderLayout.NORTH);</span>
+<span class="nc" id="L95">        mainPanel.add(calendarGrid, BorderLayout.CENTER);</span>
+        
+<span class="nc" id="L97">        add(header, BorderLayout.NORTH);</span>
+<span class="nc" id="L98">        add(mainPanel, BorderLayout.CENTER);</span>
+        
+        // Leyenda
+<span class="nc" id="L101">        JPanel legendPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));</span>
+<span class="nc" id="L102">        legendPanel.setBackground(new Color(240, 240, 240));</span>
+<span class="nc" id="L103">        legendPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));</span>
+        
+        // Leyenda: Disponible
+<span class="nc" id="L106">        JPanel availableLegend = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));</span>
+<span class="nc" id="L107">        availableLegend.setBackground(new Color(240, 240, 240));</span>
+<span class="nc" id="L108">        JLabel availableColor = new JLabel(&quot;   &quot;);</span>
+<span class="nc" id="L109">        availableColor.setOpaque(true);</span>
+<span class="nc" id="L110">        availableColor.setBackground(Color.WHITE);</span>
+<span class="nc" id="L111">        availableColor.setBorder(BorderFactory.createLineBorder(new Color(0, 150, 0), 2));</span>
+<span class="nc" id="L112">        availableColor.setPreferredSize(new Dimension(20, 20));</span>
+<span class="nc" id="L113">        JLabel availableText = new JLabel(&quot;Con disponibilidad&quot;);</span>
+<span class="nc" id="L114">        availableText.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L115">        availableLegend.add(availableColor);</span>
+<span class="nc" id="L116">        availableLegend.add(availableText);</span>
+        
+        // Leyenda: No disponible
+<span class="nc" id="L119">        JPanel unavailableLegend = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));</span>
+<span class="nc" id="L120">        unavailableLegend.setBackground(new Color(240, 240, 240));</span>
+<span class="nc" id="L121">        JLabel unavailableColor = new JLabel(&quot;   &quot;);</span>
+<span class="nc" id="L122">        unavailableColor.setOpaque(true);</span>
+<span class="nc" id="L123">        unavailableColor.setBackground(new Color(240, 240, 240));</span>
+<span class="nc" id="L124">        unavailableColor.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 2));</span>
+<span class="nc" id="L125">        unavailableColor.setPreferredSize(new Dimension(20, 20));</span>
+<span class="nc" id="L126">        JLabel unavailableText = new JLabel(&quot;Sin disponibilidad&quot;);</span>
+<span class="nc" id="L127">        unavailableText.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L128">        unavailableLegend.add(unavailableColor);</span>
+<span class="nc" id="L129">        unavailableLegend.add(unavailableText);</span>
+        
+<span class="nc" id="L131">        legendPanel.add(availableLegend);</span>
+<span class="nc" id="L132">        legendPanel.add(unavailableLegend);</span>
+        
+<span class="nc" id="L134">        add(legendPanel, BorderLayout.SOUTH);</span>
+<span class="nc" id="L135">    }</span>
+    
+    private JButton createNavigationButton(String text, ActionListener action) {
+<span class="nc" id="L138">        JButton button = new JButton(text);</span>
+<span class="nc" id="L139">        button.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 14));</span>
+<span class="nc" id="L140">        button.setBackground(Color.WHITE);</span>
+<span class="nc" id="L141">        button.setForeground(new Color(0, 100, 0));</span>
+<span class="nc" id="L142">        button.setFocusPainted(false);</span>
+<span class="nc" id="L143">        button.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="nc" id="L144">            BorderFactory.createLineBorder(new Color(200, 200, 200)),</span>
+<span class="nc" id="L145">            BorderFactory.createEmptyBorder(8, 15, 8, 15)</span>
+        ));
+<span class="nc" id="L147">        button.setCursor(new Cursor(Cursor.HAND_CURSOR));</span>
+<span class="nc" id="L148">        button.addActionListener(action);</span>
+<span class="nc" id="L149">        return button;</span>
+    }
+    
+    private void updateCalendar() {
+<span class="nc" id="L153">        calendarGrid.removeAll();</span>
+        
+        // Días de la semana
+<span class="nc" id="L156">        String[] weekDays = {&quot;Dom&quot;, &quot;Lun&quot;, &quot;Mar&quot;, &quot;Mié&quot;, &quot;Jue&quot;, &quot;Vie&quot;, &quot;Sáb&quot;};</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">        for (String day : weekDays) {</span>
+<span class="nc" id="L158">            JLabel dayLabel = new JLabel(day, SwingConstants.CENTER);</span>
+<span class="nc" id="L159">            dayLabel.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+<span class="nc" id="L160">            dayLabel.setForeground(new Color(100, 100, 100));</span>
+<span class="nc" id="L161">            dayLabel.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));</span>
+<span class="nc" id="L162">            dayLabel.setBackground(new Color(250, 250, 250));</span>
+<span class="nc" id="L163">            dayLabel.setOpaque(true);</span>
+<span class="nc" id="L164">            calendarGrid.add(dayLabel);</span>
+        }
+        
+        // Actualizar label del mes
+<span class="nc" id="L168">        SimpleDateFormat sdf = new SimpleDateFormat(&quot;MMMM yyyy&quot;);</span>
+<span class="nc" id="L169">        String monthYear = sdf.format(currentDate.getTime());</span>
+<span class="nc" id="L170">        monthYear = monthYear.substring(0, 1).toUpperCase() + monthYear.substring(1);</span>
+<span class="nc" id="L171">        monthLabel.setText(monthYear);</span>
+        
+        // Generar días
+<span class="nc" id="L174">        days.clear();</span>
+<span class="nc" id="L175">        Calendar cal = (Calendar) currentDate.clone();</span>
+<span class="nc" id="L176">        cal.set(Calendar.DAY_OF_MONTH, 1);</span>
+        
+<span class="nc" id="L178">        int firstDayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1; // 0 = Sunday</span>
+<span class="nc" id="L179">        int daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH);</span>
+        
+        // Días vacíos al inicio (mes anterior)
+<span class="nc bnc" id="L182" title="All 2 branches missed.">        for (int i = 0; i &lt; firstDayOfWeek; i++) {</span>
+<span class="nc" id="L183">            JLabel emptyLabel = new JLabel(&quot;&quot;);</span>
+<span class="nc" id="L184">            emptyLabel.setBackground(new Color(250, 250, 250));</span>
+<span class="nc" id="L185">            emptyLabel.setOpaque(true);</span>
+<span class="nc" id="L186">            calendarGrid.add(emptyLabel);</span>
+        }
+        
+        // Días del mes actual
+<span class="nc bnc" id="L190" title="All 2 branches missed.">        for (int day = 1; day &lt;= daysInMonth; day++) {</span>
+<span class="nc" id="L191">            CalendarDay calendarDay = new CalendarDay();</span>
+<span class="nc" id="L192">            calendarDay.date = day;</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">            calendarDay.isAvailable = day % 3 != 0; // Simulación: días múltiplos de 3 no disponibles</span>
+<span class="nc" id="L194">            calendarDay.isCurrentMonth = true;</span>
+<span class="nc bnc" id="L195" title="All 2 branches missed.">            calendarDay.availableSlots = calendarDay.isAvailable ? (int)(Math.random() * 8) + 1 : 0;</span>
+            
+<span class="nc" id="L197">            days.add(calendarDay);</span>
+            
+<span class="nc" id="L199">            JButton dayButton = createDayButton(calendarDay);</span>
+<span class="nc" id="L200">            calendarGrid.add(dayButton);</span>
+        }
+        
+        // Rellenar días restantes (mes siguiente)
+<span class="nc" id="L204">        int totalCells = 42; // 6 semanas * 7 días</span>
+<span class="nc" id="L205">        int currentCells = firstDayOfWeek + daysInMonth;</span>
+<span class="nc bnc" id="L206" title="All 2 branches missed.">        for (int i = currentCells; i &lt; totalCells; i++) {</span>
+<span class="nc" id="L207">            JLabel emptyLabel = new JLabel(&quot;&quot;);</span>
+<span class="nc" id="L208">            emptyLabel.setBackground(new Color(250, 250, 250));</span>
+<span class="nc" id="L209">            emptyLabel.setOpaque(true);</span>
+<span class="nc" id="L210">            calendarGrid.add(emptyLabel);</span>
+        }
+        
+<span class="nc" id="L213">        calendarGrid.revalidate();</span>
+<span class="nc" id="L214">        calendarGrid.repaint();</span>
+<span class="nc" id="L215">    }</span>
+    
+    private JButton createDayButton(CalendarDay day) {
+<span class="nc" id="L218">        JButton button = new JButton();</span>
+<span class="nc" id="L219">        button.setLayout(new BorderLayout());</span>
+<span class="nc" id="L220">        button.setFocusPainted(false);</span>
+<span class="nc" id="L221">        button.setCursor(new Cursor(Cursor.HAND_CURSOR));</span>
+<span class="nc" id="L222">        button.setBorder(BorderFactory.createLineBorder(new Color(230, 230, 230)));</span>
+        
+        // Número del día
+<span class="nc" id="L225">        JLabel dayNumber = new JLabel(String.valueOf(day.date), SwingConstants.CENTER);</span>
+<span class="nc" id="L226">        dayNumber.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+        
+        // Información de cupos
+<span class="nc" id="L229">        JLabel slotsLabel = new JLabel(&quot;&quot;, SwingConstants.CENTER);</span>
+<span class="nc" id="L230">        slotsLabel.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 10));</span>
+<span class="nc" id="L231">        slotsLabel.setOpaque(true);</span>
+        
+<span class="nc bnc" id="L233" title="All 2 branches missed.">        if (day.isAvailable) {</span>
+<span class="nc" id="L234">            button.setBackground(Color.WHITE);</span>
+<span class="nc" id="L235">            dayNumber.setForeground(Color.BLACK);</span>
+            
+<span class="nc bnc" id="L237" title="All 2 branches missed.">            if (day.availableSlots &gt; 0) {</span>
+<span class="nc bnc" id="L238" title="All 2 branches missed.">                slotsLabel.setText(day.availableSlots + &quot; cupo&quot; + (day.availableSlots != 1 ? &quot;s&quot; : &quot;&quot;));</span>
+<span class="nc" id="L239">                slotsLabel.setBackground(new Color(220, 255, 220));</span>
+<span class="nc" id="L240">                slotsLabel.setForeground(new Color(0, 100, 0));</span>
+<span class="nc" id="L241">                slotsLabel.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));</span>
+                
+                // Hacer el botón clickeable
+<span class="nc" id="L244">                button.addActionListener(new ActionListener() {</span>
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L247">                        selectDate(day);</span>
+<span class="nc" id="L248">                    }</span>
+                });
+            }
+        } else {
+<span class="nc" id="L252">            button.setBackground(new Color(245, 245, 245));</span>
+<span class="nc" id="L253">            button.setEnabled(false);</span>
+<span class="nc" id="L254">            dayNumber.setForeground(Color.GRAY);</span>
+            
+<span class="nc" id="L256">            slotsLabel.setText(&quot;Sin cupos&quot;);</span>
+<span class="nc" id="L257">            slotsLabel.setBackground(new Color(220, 220, 220));</span>
+<span class="nc" id="L258">            slotsLabel.setForeground(Color.GRAY);</span>
+<span class="nc" id="L259">            slotsLabel.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));</span>
+        }
+        
+        // Configurar el layout del botón
+<span class="nc" id="L263">        JPanel contentPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L264">        contentPanel.setOpaque(false);</span>
+<span class="nc" id="L265">        contentPanel.add(dayNumber, BorderLayout.CENTER);</span>
+        
+<span class="nc bnc" id="L267" title="All 4 branches missed.">        if (day.isAvailable || !day.isAvailable) {</span>
+<span class="nc" id="L268">            JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));</span>
+<span class="nc" id="L269">            bottomPanel.setOpaque(false);</span>
+<span class="nc" id="L270">            bottomPanel.add(slotsLabel);</span>
+<span class="nc" id="L271">            contentPanel.add(bottomPanel, BorderLayout.SOUTH);</span>
+        }
+        
+<span class="nc" id="L274">        button.add(contentPanel, BorderLayout.CENTER);</span>
+        
+<span class="nc" id="L276">        return button;</span>
+    }
+    
+    private void selectDate(CalendarDay day) {
+<span class="nc" id="L280">        Calendar selectedCal = (Calendar) currentDate.clone();</span>
+<span class="nc" id="L281">        selectedCal.set(Calendar.DAY_OF_MONTH, day.date);</span>
+        
+        // Resaltar el día seleccionado
+<span class="nc" id="L284">        resetDayButtons();</span>
+        
+        // Llamar al callback
+<span class="nc bnc" id="L287" title="All 2 branches missed.">        if (onDateSelect != null) {</span>
+<span class="nc" id="L288">            onDateSelect.onDateSelect(selectedCal.getTime());</span>
+        }
+<span class="nc" id="L290">    }</span>
+    
+    private void resetDayButtons() {
+        // Este método podría usarse para resetear el estilo de todos los botones
+        // cuando se selecciona uno nuevo
+<span class="nc" id="L295">    }</span>
+    
+    // Método para obtener la fecha actual del calendario
+    public Date getCurrentDate() {
+<span class="nc" id="L299">        return currentDate.getTime();</span>
+    }
+    
+    // Método para cambiar a un mes específico
+    public void setMonth(int year, int month) {
+<span class="nc" id="L304">        currentDate.set(year, month, 1);</span>
+<span class="nc" id="L305">        updateCalendar();</span>
+<span class="nc" id="L306">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StaffDashboard.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Agendamiento de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">lab6Proyecto</a> &gt; <span class="el_source">StaffDashboard.java</span></div><h1>StaffDashboard.java</h1><pre class="source lang-java linenums">package lab6Proyecto;
+
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+public class StaffDashboard extends JPanel {
+    private JTable appointmentsTable;
+    private DefaultTableModel tableModel;
+    
+<span class="nc" id="L14">    public StaffDashboard() {</span>
+<span class="nc" id="L15">        setLayout(new BorderLayout());</span>
+<span class="nc" id="L16">        setBackground(new Color(240, 240, 240));</span>
+        
+<span class="nc" id="L18">        initializeUI();</span>
+<span class="nc" id="L19">        loadSampleData();</span>
+<span class="nc" id="L20">    }</span>
+    
+    private void initializeUI() {
+        // Encabezado
+<span class="nc" id="L24">        JPanel header = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L25">        header.setBackground(Color.WHITE);</span>
+<span class="nc" id="L26">        header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.LIGHT_GRAY));</span>
+        
+<span class="nc" id="L28">        JLabel title = new JLabel(&quot;Panel de Atención&quot;);</span>
+<span class="nc" id="L29">        title.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 18));</span>
+        
+<span class="nc" id="L31">        SimpleDateFormat sdf = new SimpleDateFormat(&quot;EEEE, d 'de' MMMM 'de' yyyy&quot;);</span>
+<span class="nc" id="L32">        JLabel dateLabel = new JLabel(&quot;📅 &quot; + sdf.format(new Date()));</span>
+<span class="nc" id="L33">        dateLabel.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L34">        dateLabel.setForeground(Color.GRAY);</span>
+        
+<span class="nc" id="L36">        JPanel titlePanel = new JPanel();</span>
+<span class="nc" id="L37">        titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));</span>
+<span class="nc" id="L38">        titlePanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L39">        titlePanel.add(title);</span>
+<span class="nc" id="L40">        titlePanel.add(dateLabel);</span>
+        
+<span class="nc" id="L42">        header.add(titlePanel, BorderLayout.WEST);</span>
+        
+        // Estadísticas
+<span class="nc" id="L45">        JPanel statsPanel = new JPanel(new GridLayout(1, 3, 10, 0));</span>
+<span class="nc" id="L46">        statsPanel.setBackground(new Color(240, 240, 240));</span>
+<span class="nc" id="L47">        statsPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));</span>
+        
+<span class="nc" id="L49">        String[][] statsData = {</span>
+            {&quot;Total de citas&quot;, &quot;10&quot;, &quot;BLACK&quot;},
+            {&quot;Pendientes&quot;, &quot;6&quot;, &quot;YELLOW&quot;},
+            {&quot;Atendidas&quot;, &quot;2&quot;, &quot;GREEN&quot;}
+        };
+        
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        for (String[] stat : statsData) {</span>
+<span class="nc" id="L56">            JPanel statPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L57">            statPanel.setBackground(Color.WHITE);</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">            Color borderColor = stat[2].equals(&quot;YELLOW&quot;) ? Color.YELLOW : </span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">                               stat[2].equals(&quot;GREEN&quot;) ? Color.GREEN : Color.LIGHT_GRAY;</span>
+<span class="nc" id="L60">            statPanel.setBorder(BorderFactory.createLineBorder(borderColor));</span>
+            
+<span class="nc" id="L62">            JLabel statTitle = new JLabel(stat[0]);</span>
+<span class="nc" id="L63">            statTitle.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L64">            statTitle.setForeground(Color.GRAY);</span>
+            
+<span class="nc" id="L66">            JLabel statValue = new JLabel(stat[1]);</span>
+<span class="nc" id="L67">            statValue.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 24));</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">            Color valueColor = stat[2].equals(&quot;YELLOW&quot;) ? new Color(218, 165, 32) :</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">                              stat[2].equals(&quot;GREEN&quot;) ? new Color(34, 139, 34) : Color.BLACK;</span>
+<span class="nc" id="L70">            statValue.setForeground(valueColor);</span>
+            
+<span class="nc" id="L72">            JPanel centerPanel = new JPanel(new GridLayout(2, 1));</span>
+<span class="nc" id="L73">            centerPanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L74">            centerPanel.add(statTitle);</span>
+<span class="nc" id="L75">            centerPanel.add(statValue);</span>
+            
+<span class="nc" id="L77">            statPanel.add(centerPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L78">            statsPanel.add(statPanel);</span>
+        }
+        
+        // Tabla de citas
+<span class="nc" id="L82">        String[] columns = {&quot;Hora&quot;, &quot;Paciente&quot;, &quot;N° Confirmación&quot;, &quot;Estado&quot;, &quot;Acciones&quot;};</span>
+<span class="nc" id="L83">        tableModel = new DefaultTableModel(columns, 0) {</span>
+            @Override
+            public boolean isCellEditable(int row, int column) {
+<span class="nc bnc" id="L86" title="All 2 branches missed.">                return column == 4;</span>
+            }
+            
+            @Override
+            public Class&lt;?&gt; getColumnClass(int columnIndex) {
+<span class="nc" id="L91">                return String.class;</span>
+            }
+        };
+        
+<span class="nc" id="L95">        appointmentsTable = new JTable(tableModel);</span>
+<span class="nc" id="L96">        appointmentsTable.setRowHeight(50);</span>
+<span class="nc" id="L97">        appointmentsTable.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+        
+<span class="nc" id="L99">        JScrollPane scrollPane = new JScrollPane(appointmentsTable);</span>
+<span class="nc" id="L100">        scrollPane.setPreferredSize(new Dimension(800, 400));</span>
+        
+<span class="nc" id="L102">        add(header, BorderLayout.NORTH);</span>
+<span class="nc" id="L103">        add(statsPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L104">        add(scrollPane, BorderLayout.SOUTH);</span>
+<span class="nc" id="L105">    }</span>
+    
+    private void loadSampleData() {
+<span class="nc" id="L108">        Object[][] sampleData = {</span>
+            {&quot;08:00&quot;, &quot;María González&quot;, &quot;CITA-001234&quot;, &quot;Atendida&quot;, &quot;Completada&quot;},
+            {&quot;08:30&quot;, &quot;Juan Pérez&quot;, &quot;CITA-001235&quot;, &quot;Atendida&quot;, &quot;Completada&quot;},
+            {&quot;09:00&quot;, &quot;Ana Martínez&quot;, &quot;CITA-001236&quot;, &quot;Pendiente&quot;, &quot;Marcar como atendida&quot;},
+            {&quot;09:30&quot;, &quot;Carlos López&quot;, &quot;CITA-001237&quot;, &quot;Pendiente&quot;, &quot;Marcar como atendida&quot;},
+            {&quot;10:00&quot;, &quot;Laura Rodríguez&quot;, &quot;CITA-001238&quot;, &quot;Pendiente&quot;, &quot;Marcar como atendida&quot;}
+        };
+        
+<span class="nc bnc" id="L116" title="All 2 branches missed.">        for (Object[] row : sampleData) {</span>
+<span class="nc" id="L117">            tableModel.addRow(row);</span>
+        }
+<span class="nc" id="L119">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

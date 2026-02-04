@@ -1,0 +1,34 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,ConfirmationScreen,1185,0,22,0,237,0,20,0,9,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,TimeSelection.new ActionListener() {...},22,0,4,0,4,0,4,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,TimeSelection.new ActionListener() {...},23,0,0,0,5,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,TimeSelection.new MouseAdapter() {...},30,0,0,0,6,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,AppointmentDAO,455,0,20,0,99,0,22,0,12,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,AppointmentCalendar.new ActionListener() {...},16,0,0,0,4,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,AppointmentCalendar.new ActionListener() {...},15,0,0,0,3,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,CalendarDay,3,0,0,0,1,0,1,0,1,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,AppointmentCalendar.new ActionListener() {...},16,0,0,0,4,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,TimeSelection.new ActionListener() {...},15,0,2,0,4,0,3,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,TimeSelection,1274,0,24,0,180,0,20,0,8,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,CRUDAppointmentsPanel.new KeyAdapter() {...},14,0,2,0,4,0,3,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,AppointmentDialog,806,0,38,0,153,0,27,0,8,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,AppointmentCalendar,971,0,24,0,176,0,21,0,9,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,StaffDashboard,549,0,12,0,60,0,9,0,3,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,App.new Runnable() {...},47,0,2,0,18,0,3,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,App.new Runnable() {...},10,0,0,0,3,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,Appointment,34,312,3,3,8,77,7,25,4,25
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,App.new App.TimeConfirmCallback() {...},11,0,0,0,3,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,App,511,0,10,0,126,0,36,0,31,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,ConfirmationScreen.new ActionListener() {...},15,0,2,0,4,0,3,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,WelcomeScreen,289,0,2,0,59,0,3,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,Main.new Runnable() {...},56,0,2,0,21,0,3,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,CRUDAppointmentsPanel.new MouseAdapter() {...},14,0,2,0,4,0,3,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,CRUDAppointmentsPanel.new DefaultTableModel() {...},10,0,0,0,2,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,Main,8,0,0,0,3,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,ConfirmationScreen.new ActionListener() {...},15,0,2,0,4,0,3,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,App.new Runnable() {...},10,0,0,0,3,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,App.new App.DateSelectCallback() {...},11,0,0,0,3,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,App.new Runnable() {...},10,0,0,0,3,0,2,0,2,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,MongoDBConnection,117,0,4,0,34,0,9,0,7,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,CRUDAppointmentsPanel,1076,0,26,0,190,0,31,0,18,0
+Sistema de Agendamiento de Citas Médicas,lab6Proyecto,StaffDashboard.new DefaultTableModel() {...},17,0,2,0,3,0,4,0,3,0

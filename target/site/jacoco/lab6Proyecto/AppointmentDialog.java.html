@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppointmentDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Agendamiento de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">lab6Proyecto</a> &gt; <span class="el_source">AppointmentDialog.java</span></div><h1>AppointmentDialog.java</h1><pre class="source lang-java linenums">package lab6Proyecto;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+public class AppointmentDialog extends JDialog {
+    private JTextField txtPatientName, txtPatientEmail, txtPatientPhone, txtTime;
+    private JComboBox&lt;String&gt; cmbStatus, cmbServiceType;
+    private JTextArea txtNotes;
+    private JSpinner spnDate;
+    private JButton btnSave, btnCancel;
+    
+    private Appointment appointment;
+<span class="nc" id="L17">    private boolean confirmed = false;</span>
+    private AppointmentDAO appointmentDAO;
+    
+    public AppointmentDialog(JFrame parent, String title, Appointment appointment) {
+<span class="nc" id="L21">        super(parent, title, true);</span>
+<span class="nc" id="L22">        this.appointment = appointment;</span>
+<span class="nc" id="L23">        this.appointmentDAO = new AppointmentDAO();</span>
+        
+<span class="nc" id="L25">        initializeUI();</span>
+<span class="nc" id="L26">        pack();</span>
+<span class="nc" id="L27">        setLocationRelativeTo(parent);</span>
+        
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        if (appointment != null) {</span>
+<span class="nc" id="L30">            loadAppointmentData();</span>
+        }
+<span class="nc" id="L32">    }</span>
+    
+    private void initializeUI() {
+<span class="nc" id="L35">        setLayout(new BorderLayout());</span>
+<span class="nc" id="L36">        setMinimumSize(new Dimension(600, 500));</span>
+        
+        // Panel principal
+<span class="nc" id="L39">        JPanel mainPanel = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L40">        mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));</span>
+<span class="nc" id="L41">        GridBagConstraints gbc = new GridBagConstraints();</span>
+<span class="nc" id="L42">        gbc.insets = new Insets(5, 5, 5, 5);</span>
+<span class="nc" id="L43">        gbc.fill = GridBagConstraints.HORIZONTAL;</span>
+        
+        // Nombre del paciente
+<span class="nc" id="L46">        gbc.gridx = 0; gbc.gridy = 0;</span>
+<span class="nc" id="L47">        mainPanel.add(new JLabel(&quot;Nombre del Paciente *:&quot;), gbc);</span>
+        
+<span class="nc" id="L49">        txtPatientName = new JTextField(20);</span>
+<span class="nc" id="L50">        gbc.gridx = 1; gbc.gridy = 0;</span>
+<span class="nc" id="L51">        mainPanel.add(txtPatientName, gbc);</span>
+        
+        // Email del paciente
+<span class="nc" id="L54">        gbc.gridx = 0; gbc.gridy = 1;</span>
+<span class="nc" id="L55">        mainPanel.add(new JLabel(&quot;Email:&quot;), gbc);</span>
+        
+<span class="nc" id="L57">        txtPatientEmail = new JTextField(20);</span>
+<span class="nc" id="L58">        gbc.gridx = 1; gbc.gridy = 1;</span>
+<span class="nc" id="L59">        mainPanel.add(txtPatientEmail, gbc);</span>
+        
+        // Teléfono del paciente
+<span class="nc" id="L62">        gbc.gridx = 0; gbc.gridy = 2;</span>
+<span class="nc" id="L63">        mainPanel.add(new JLabel(&quot;Teléfono:&quot;), gbc);</span>
+        
+<span class="nc" id="L65">        txtPatientPhone = new JTextField(20);</span>
+<span class="nc" id="L66">        gbc.gridx = 1; gbc.gridy = 2;</span>
+<span class="nc" id="L67">        mainPanel.add(txtPatientPhone, gbc);</span>
+        
+        // Fecha
+<span class="nc" id="L70">        gbc.gridx = 0; gbc.gridy = 3;</span>
+<span class="nc" id="L71">        mainPanel.add(new JLabel(&quot;Fecha *:&quot;), gbc);</span>
+        
+<span class="nc" id="L73">        spnDate = new JSpinner(new SpinnerDateModel());</span>
+<span class="nc" id="L74">        JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(spnDate, &quot;dd/MM/yyyy&quot;);</span>
+<span class="nc" id="L75">        spnDate.setEditor(dateEditor);</span>
+<span class="nc" id="L76">        spnDate.setValue(new Date());</span>
+<span class="nc" id="L77">        gbc.gridx = 1; gbc.gridy = 3;</span>
+<span class="nc" id="L78">        mainPanel.add(spnDate, gbc);</span>
+        
+        // Hora
+<span class="nc" id="L81">        gbc.gridx = 0; gbc.gridy = 4;</span>
+<span class="nc" id="L82">        mainPanel.add(new JLabel(&quot;Hora * (HH:mm):&quot;), gbc);</span>
+        
+<span class="nc" id="L84">        txtTime = new JTextField(10);</span>
+<span class="nc" id="L85">        txtTime.setText(&quot;09:00&quot;);</span>
+<span class="nc" id="L86">        gbc.gridx = 1; gbc.gridy = 4;</span>
+<span class="nc" id="L87">        mainPanel.add(txtTime, gbc);</span>
+        
+        // Estado
+<span class="nc" id="L90">        gbc.gridx = 0; gbc.gridy = 5;</span>
+<span class="nc" id="L91">        mainPanel.add(new JLabel(&quot;Estado:&quot;), gbc);</span>
+        
+<span class="nc" id="L93">        String[] statusOptions = {&quot;pendiente&quot;, &quot;confirmada&quot;, &quot;completada&quot;, &quot;cancelada&quot;};</span>
+<span class="nc" id="L94">        cmbStatus = new JComboBox&lt;&gt;(statusOptions);</span>
+<span class="nc" id="L95">        gbc.gridx = 1; gbc.gridy = 5;</span>
+<span class="nc" id="L96">        mainPanel.add(cmbStatus, gbc);</span>
+        
+        // Tipo de servicio
+<span class="nc" id="L99">        gbc.gridx = 0; gbc.gridy = 6;</span>
+<span class="nc" id="L100">        mainPanel.add(new JLabel(&quot;Tipo de Servicio:&quot;), gbc);</span>
+        
+<span class="nc" id="L102">        String[] serviceOptions = {&quot;Consulta General&quot;, &quot;Examen Médico&quot;, &quot;Tratamiento&quot;, </span>
+                                  &quot;Seguimiento&quot;, &quot;Emergencia&quot;, &quot;Otro&quot;};
+<span class="nc" id="L104">        cmbServiceType = new JComboBox&lt;&gt;(serviceOptions);</span>
+<span class="nc" id="L105">        gbc.gridx = 1; gbc.gridy = 6;</span>
+<span class="nc" id="L106">        mainPanel.add(cmbServiceType, gbc);</span>
+        
+        // Notas
+<span class="nc" id="L109">        gbc.gridx = 0; gbc.gridy = 7;</span>
+<span class="nc" id="L110">        gbc.gridheight = 2;</span>
+<span class="nc" id="L111">        mainPanel.add(new JLabel(&quot;Notas:&quot;), gbc);</span>
+        
+<span class="nc" id="L113">        txtNotes = new JTextArea(5, 20);</span>
+<span class="nc" id="L114">        txtNotes.setLineWrap(true);</span>
+<span class="nc" id="L115">        txtNotes.setWrapStyleWord(true);</span>
+<span class="nc" id="L116">        JScrollPane notesScroll = new JScrollPane(txtNotes);</span>
+<span class="nc" id="L117">        gbc.gridx = 1; gbc.gridy = 7;</span>
+<span class="nc" id="L118">        gbc.gridheight = 2;</span>
+<span class="nc" id="L119">        mainPanel.add(notesScroll, gbc);</span>
+        
+        // Panel de botones
+<span class="nc" id="L122">        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));</span>
+<span class="nc" id="L123">        buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));</span>
+        
+<span class="nc" id="L125">        btnSave = new JButton(&quot;💾 Guardar&quot;);</span>
+<span class="nc" id="L126">        btnSave.setBackground(new Color(34, 139, 34));</span>
+<span class="nc" id="L127">        btnSave.setForeground(Color.WHITE);</span>
+<span class="nc" id="L128">        btnSave.setFocusPainted(false);</span>
+<span class="nc" id="L129">        btnSave.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));</span>
+        
+<span class="nc" id="L131">        btnCancel = new JButton(&quot;❌ Cancelar&quot;);</span>
+<span class="nc" id="L132">        btnCancel.setBackground(Color.LIGHT_GRAY);</span>
+<span class="nc" id="L133">        btnCancel.setForeground(Color.BLACK);</span>
+<span class="nc" id="L134">        btnCancel.setFocusPainted(false);</span>
+<span class="nc" id="L135">        btnCancel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));</span>
+        
+        // Acciones de botones
+<span class="nc" id="L138">        btnSave.addActionListener(e -&gt; saveAppointment());</span>
+<span class="nc" id="L139">        btnCancel.addActionListener(e -&gt; dispose());</span>
+        
+<span class="nc" id="L141">        buttonPanel.add(btnSave);</span>
+<span class="nc" id="L142">        buttonPanel.add(btnCancel);</span>
+        
+        // Agregar componentes
+<span class="nc" id="L145">        add(mainPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L146">        add(buttonPanel, BorderLayout.SOUTH);</span>
+        
+        // Permitir cerrar con ESC
+<span class="nc" id="L149">        getRootPane().registerKeyboardAction(</span>
+<span class="nc" id="L150">            e -&gt; dispose(),</span>
+<span class="nc" id="L151">            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),</span>
+            JComponent.WHEN_IN_FOCUSED_WINDOW
+        );
+        
+        // Enter para guardar
+<span class="nc" id="L156">        getRootPane().setDefaultButton(btnSave);</span>
+<span class="nc" id="L157">    }</span>
+    
+    private void loadAppointmentData() {
+<span class="nc" id="L160">        txtPatientName.setText(appointment.getPatientName());</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">        txtPatientEmail.setText(appointment.getPatientEmail() != null ? appointment.getPatientEmail() : &quot;&quot;);</span>
+<span class="nc bnc" id="L162" title="All 2 branches missed.">        txtPatientPhone.setText(appointment.getPatientPhone() != null ? appointment.getPatientPhone() : &quot;&quot;);</span>
+        
+<span class="nc bnc" id="L164" title="All 2 branches missed.">        if (appointment.getDate() != null) {</span>
+<span class="nc" id="L165">            spnDate.setValue(appointment.getDate());</span>
+        }
+        
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        if (appointment.getTime() != null) {</span>
+<span class="nc" id="L169">            txtTime.setText(appointment.getTime());</span>
+        }
+        
+<span class="nc bnc" id="L172" title="All 2 branches missed.">        if (appointment.getStatus() != null) {</span>
+<span class="nc" id="L173">            cmbStatus.setSelectedItem(appointment.getStatus());</span>
+        }
+        
+<span class="nc bnc" id="L176" title="All 2 branches missed.">        if (appointment.getServiceType() != null) {</span>
+<span class="nc" id="L177">            cmbServiceType.setSelectedItem(appointment.getServiceType());</span>
+        }
+        
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        if (appointment.getNotes() != null) {</span>
+<span class="nc" id="L181">            txtNotes.setText(appointment.getNotes());</span>
+        }
+<span class="nc" id="L183">    }</span>
+    
+    private void saveAppointment() {
+        // Validar campos obligatorios
+<span class="nc bnc" id="L187" title="All 2 branches missed.">        if (txtPatientName.getText().trim().isEmpty()) {</span>
+<span class="nc" id="L188">            JOptionPane.showMessageDialog(this,</span>
+                &quot;El nombre del paciente es obligatorio&quot;,
+                &quot;Error de validación&quot;,
+                JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L192">            txtPatientName.requestFocus();</span>
+<span class="nc" id="L193">            return;</span>
+        }
+        
+<span class="nc bnc" id="L196" title="All 2 branches missed.">        if (txtTime.getText().trim().isEmpty()) {</span>
+<span class="nc" id="L197">            JOptionPane.showMessageDialog(this,</span>
+                &quot;La hora es obligatoria&quot;,
+                &quot;Error de validación&quot;,
+                JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L201">            txtTime.requestFocus();</span>
+<span class="nc" id="L202">            return;</span>
+        }
+        
+        // Validar formato de hora
+<span class="nc bnc" id="L206" title="All 2 branches missed.">        if (!txtTime.getText().matches(&quot;^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$&quot;)) {</span>
+<span class="nc" id="L207">            JOptionPane.showMessageDialog(this,</span>
+                &quot;Formato de hora inválido. Use HH:mm (ej: 09:30)&quot;,
+                &quot;Error de validación&quot;,
+                JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L211">            txtTime.requestFocus();</span>
+<span class="nc" id="L212">            return;</span>
+        }
+        
+        try {
+<span class="nc bnc" id="L216" title="All 2 branches missed.">            if (appointment == null) {</span>
+                // Crear nueva cita
+<span class="nc" id="L218">                appointment = new Appointment();</span>
+            }
+            
+            // Actualizar datos
+<span class="nc" id="L222">            appointment.setPatientName(txtPatientName.getText().trim());</span>
+<span class="nc" id="L223">            appointment.setPatientEmail(txtPatientEmail.getText().trim());</span>
+<span class="nc" id="L224">            appointment.setPatientPhone(txtPatientPhone.getText().trim());</span>
+<span class="nc" id="L225">            appointment.setDate((Date) spnDate.getValue());</span>
+<span class="nc" id="L226">            appointment.setTime(txtTime.getText().trim());</span>
+<span class="nc" id="L227">            appointment.setStatus((String) cmbStatus.getSelectedItem());</span>
+<span class="nc" id="L228">            appointment.setServiceType((String) cmbServiceType.getSelectedItem());</span>
+<span class="nc" id="L229">            appointment.setNotes(txtNotes.getText().trim());</span>
+            
+            // Verificar disponibilidad si es nueva cita
+<span class="nc" id="L232">            String appointmentId = appointment.getId();</span>
+<span class="nc bnc" id="L233" title="All 2 branches missed.">            boolean isNew = appointmentDAO.getAppointmentById(appointmentId) == null;</span>
+            
+<span class="nc bnc" id="L235" title="All 2 branches missed.">            if (isNew) {</span>
+                // Verificar disponibilidad para nueva cita
+<span class="nc" id="L237">                boolean isAvailable = appointmentDAO.isTimeSlotAvailable(</span>
+<span class="nc" id="L238">                    appointment.getDate(), appointment.getTime());</span>
+                
+<span class="nc bnc" id="L240" title="All 2 branches missed.">                if (!isAvailable) {</span>
+<span class="nc" id="L241">                    int option = JOptionPane.showConfirmDialog(this,</span>
+                        &quot;El horario seleccionado ya está ocupado. ¿Desea continuar de todas formas?&quot;,
+                        &quot;Horario no disponible&quot;,
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.WARNING_MESSAGE);
+                    
+<span class="nc bnc" id="L247" title="All 2 branches missed.">                    if (option != JOptionPane.YES_OPTION) {</span>
+<span class="nc" id="L248">                        return;</span>
+                    }
+                }
+            }
+            
+            // Guardar en la base de datos
+            boolean success;
+<span class="nc bnc" id="L255" title="All 2 branches missed.">            if (isNew) {</span>
+<span class="nc" id="L256">                String id = appointmentDAO.createAppointment(appointment);</span>
+<span class="nc bnc" id="L257" title="All 2 branches missed.">                success = id != null;</span>
+<span class="nc" id="L258">            } else {</span>
+<span class="nc" id="L259">                success = appointmentDAO.updateAppointment(appointment);</span>
+            }
+            
+<span class="nc bnc" id="L262" title="All 2 branches missed.">            if (success) {</span>
+<span class="nc" id="L263">                JOptionPane.showMessageDialog(this,</span>
+                    &quot;Cita guardada exitosamente&quot;,
+                    &quot;Éxito&quot;,
+                    JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L267">                confirmed = true;</span>
+<span class="nc" id="L268">                dispose();</span>
+            } else {
+<span class="nc" id="L270">                JOptionPane.showMessageDialog(this,</span>
+                    &quot;Error al guardar la cita&quot;,
+                    &quot;Error&quot;,
+                    JOptionPane.ERROR_MESSAGE);
+            }
+            
+<span class="nc" id="L276">        } catch (Exception e) {</span>
+<span class="nc" id="L277">            JOptionPane.showMessageDialog(this,</span>
+<span class="nc" id="L278">                &quot;Error: &quot; + e.getMessage(),</span>
+                &quot;Error&quot;,
+                JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L281">            e.printStackTrace();</span>
+<span class="nc" id="L282">        }</span>
+<span class="nc" id="L283">    }</span>
+    
+    public boolean isConfirmed() {
+<span class="nc" id="L286">        return confirmed;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppointmentDAO.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Agendamiento de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">lab6Proyecto</a> &gt; <span class="el_source">AppointmentDAO.java</span></div><h1>AppointmentDAO.java</h1><pre class="source lang-java linenums">package lab6Proyecto;
+
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Updates;
+import com.mongodb.client.result.DeleteResult;
+import com.mongodb.client.result.InsertOneResult;
+import com.mongodb.client.result.UpdateResult;
+import org.bson.Document;
+import org.bson.conversions.Bson;
+import org.bson.types.ObjectId;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+public class AppointmentDAO {
+    private final MongoCollection&lt;Document&gt; collection;
+    
+<span class="nc" id="L20">    public AppointmentDAO() {</span>
+<span class="nc" id="L21">        this.collection = MongoDBConnection.getInstance().getAppointmentsCollection();</span>
+<span class="nc" id="L22">    }</span>
+    
+    // CREATE: Insertar nueva cita
+    public String createAppointment(Appointment appointment) {
+        try {
+<span class="nc" id="L27">            Document doc = appointment.toDocument();</span>
+<span class="nc" id="L28">            InsertOneResult result = collection.insertOne(doc);</span>
+            
+<span class="nc bnc" id="L30" title="All 2 branches missed.">            if (result.getInsertedId() != null) {</span>
+<span class="nc" id="L31">                return result.getInsertedId().asObjectId().getValue().toString();</span>
+            }
+<span class="nc" id="L33">            return null;</span>
+<span class="nc" id="L34">        } catch (Exception e) {</span>
+<span class="nc" id="L35">            System.err.println(&quot;Error al crear cita: &quot; + e.getMessage());</span>
+<span class="nc" id="L36">            e.printStackTrace();</span>
+<span class="nc" id="L37">            return null;</span>
+        }
+    }
+    
+    // READ: Obtener cita por ID
+    public Appointment getAppointmentById(String id) {
+        try {
+<span class="nc" id="L44">            Document doc = collection.find(Filters.eq(&quot;_id&quot;, new ObjectId(id))).first();</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">            return doc != null ? new Appointment(doc) : null;</span>
+<span class="nc" id="L46">        } catch (Exception e) {</span>
+<span class="nc" id="L47">            System.err.println(&quot;Error al obtener cita por ID: &quot; + e.getMessage());</span>
+<span class="nc" id="L48">            return null;</span>
+        }
+    }
+    
+    // READ: Obtener todas las citas
+    public List&lt;Appointment&gt; getAllAppointments() {
+<span class="nc" id="L54">        List&lt;Appointment&gt; appointments = new ArrayList&lt;&gt;();</span>
+        try {
+<span class="nc bnc" id="L56" title="All 2 branches missed.">            for (Document doc : collection.find()) {</span>
+<span class="nc" id="L57">                appointments.add(new Appointment(doc));</span>
+<span class="nc" id="L58">            }</span>
+<span class="nc" id="L59">        } catch (Exception e) {</span>
+<span class="nc" id="L60">            System.err.println(&quot;Error al obtener todas las citas: &quot; + e.getMessage());</span>
+<span class="nc" id="L61">            e.printStackTrace();</span>
+<span class="nc" id="L62">        }</span>
+<span class="nc" id="L63">        return appointments;</span>
+    }
+    
+    // READ: Obtener citas por fecha
+    public List&lt;Appointment&gt; getAppointmentsByDate(Date date) {
+<span class="nc" id="L68">        List&lt;Appointment&gt; appointments = new ArrayList&lt;&gt;();</span>
+        try {
+            // Para buscar por fecha (sin hora)
+<span class="nc" id="L71">            Bson filter = Filters.gte(&quot;date&quot;, date);</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">            for (Document doc : collection.find(filter)) {</span>
+<span class="nc" id="L73">                appointments.add(new Appointment(doc));</span>
+<span class="nc" id="L74">            }</span>
+<span class="nc" id="L75">        } catch (Exception e) {</span>
+<span class="nc" id="L76">            System.err.println(&quot;Error al obtener citas por fecha: &quot; + e.getMessage());</span>
+<span class="nc" id="L77">        }</span>
+<span class="nc" id="L78">        return appointments;</span>
+    }
+    
+    // READ: Obtener citas por estado
+    public List&lt;Appointment&gt; getAppointmentsByStatus(String status) {
+<span class="nc" id="L83">        List&lt;Appointment&gt; appointments = new ArrayList&lt;&gt;();</span>
+        try {
+<span class="nc" id="L85">            Bson filter = Filters.eq(&quot;status&quot;, status);</span>
+<span class="nc bnc" id="L86" title="All 2 branches missed.">            for (Document doc : collection.find(filter)) {</span>
+<span class="nc" id="L87">                appointments.add(new Appointment(doc));</span>
+<span class="nc" id="L88">            }</span>
+<span class="nc" id="L89">        } catch (Exception e) {</span>
+<span class="nc" id="L90">            System.err.println(&quot;Error al obtener citas por estado: &quot; + e.getMessage());</span>
+<span class="nc" id="L91">        }</span>
+<span class="nc" id="L92">        return appointments;</span>
+    }
+    
+    // READ: Buscar citas por nombre de paciente
+    public List&lt;Appointment&gt; searchAppointmentsByName(String name) {
+<span class="nc" id="L97">        List&lt;Appointment&gt; appointments = new ArrayList&lt;&gt;();</span>
+        try {
+            // Búsqueda case-insensitive
+<span class="nc" id="L100">            Bson filter = Filters.regex(&quot;patientName&quot;, &quot;.*&quot; + name + &quot;.*&quot;, &quot;i&quot;);</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">            for (Document doc : collection.find(filter)) {</span>
+<span class="nc" id="L102">                appointments.add(new Appointment(doc));</span>
+<span class="nc" id="L103">            }</span>
+<span class="nc" id="L104">        } catch (Exception e) {</span>
+<span class="nc" id="L105">            System.err.println(&quot;Error al buscar citas por nombre: &quot; + e.getMessage());</span>
+<span class="nc" id="L106">        }</span>
+<span class="nc" id="L107">        return appointments;</span>
+    }
+    
+    // UPDATE: Actualizar cita
+    public boolean updateAppointment(Appointment appointment) {
+        try {
+<span class="nc" id="L113">            Bson filter = Filters.eq(&quot;_id&quot;, new ObjectId(appointment.getId()));</span>
+            
+<span class="nc" id="L115">            List&lt;Bson&gt; updates = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L116">            updates.add(Updates.set(&quot;patientName&quot;, appointment.getPatientName()));</span>
+<span class="nc" id="L117">            updates.add(Updates.set(&quot;patientEmail&quot;, appointment.getPatientEmail()));</span>
+<span class="nc" id="L118">            updates.add(Updates.set(&quot;patientPhone&quot;, appointment.getPatientPhone()));</span>
+<span class="nc" id="L119">            updates.add(Updates.set(&quot;date&quot;, appointment.getDate()));</span>
+<span class="nc" id="L120">            updates.add(Updates.set(&quot;time&quot;, appointment.getTime()));</span>
+<span class="nc" id="L121">            updates.add(Updates.set(&quot;status&quot;, appointment.getStatus()));</span>
+<span class="nc" id="L122">            updates.add(Updates.set(&quot;serviceType&quot;, appointment.getServiceType()));</span>
+<span class="nc" id="L123">            updates.add(Updates.set(&quot;notes&quot;, appointment.getNotes()));</span>
+<span class="nc" id="L124">            updates.add(Updates.set(&quot;updatedAt&quot;, new Date()));</span>
+            
+<span class="nc" id="L126">            UpdateResult result = collection.updateOne(filter, Updates.combine(updates));</span>
+<span class="nc bnc" id="L127" title="All 2 branches missed.">            return result.getModifiedCount() &gt; 0;</span>
+<span class="nc" id="L128">        } catch (Exception e) {</span>
+<span class="nc" id="L129">            System.err.println(&quot;Error al actualizar cita: &quot; + e.getMessage());</span>
+<span class="nc" id="L130">            e.printStackTrace();</span>
+<span class="nc" id="L131">            return false;</span>
+        }
+    }
+    
+    // UPDATE: Cambiar estado de cita
+    public boolean updateAppointmentStatus(String id, String newStatus) {
+        try {
+<span class="nc" id="L138">            Bson filter = Filters.eq(&quot;_id&quot;, new ObjectId(id));</span>
+<span class="nc" id="L139">            Bson update = Updates.combine(</span>
+<span class="nc" id="L140">                Updates.set(&quot;status&quot;, newStatus),</span>
+<span class="nc" id="L141">                Updates.set(&quot;updatedAt&quot;, new Date())</span>
+            );
+            
+<span class="nc" id="L144">            UpdateResult result = collection.updateOne(filter, update);</span>
+<span class="nc bnc" id="L145" title="All 2 branches missed.">            return result.getModifiedCount() &gt; 0;</span>
+<span class="nc" id="L146">        } catch (Exception e) {</span>
+<span class="nc" id="L147">            System.err.println(&quot;Error al actualizar estado de cita: &quot; + e.getMessage());</span>
+<span class="nc" id="L148">            return false;</span>
+        }
+    }
+    
+    // DELETE: Eliminar cita
+    public boolean deleteAppointment(String id) {
+        try {
+<span class="nc" id="L155">            Bson filter = Filters.eq(&quot;_id&quot;, new ObjectId(id));</span>
+<span class="nc" id="L156">            DeleteResult result = collection.deleteOne(filter);</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">            return result.getDeletedCount() &gt; 0;</span>
+<span class="nc" id="L158">        } catch (Exception e) {</span>
+<span class="nc" id="L159">            System.err.println(&quot;Error al eliminar cita: &quot; + e.getMessage());</span>
+<span class="nc" id="L160">            return false;</span>
+        }
+    }
+    
+    // Método para contar citas por estado
+    public long countAppointmentsByStatus(String status) {
+        try {
+<span class="nc" id="L167">            Bson filter = Filters.eq(&quot;status&quot;, status);</span>
+<span class="nc" id="L168">            return collection.countDocuments(filter);</span>
+<span class="nc" id="L169">        } catch (Exception e) {</span>
+<span class="nc" id="L170">            System.err.println(&quot;Error al contar citas: &quot; + e.getMessage());</span>
+<span class="nc" id="L171">            return 0;</span>
+        }
+    }
+    
+    // Método para verificar disponibilidad de horario
+    public boolean isTimeSlotAvailable(Date date, String time) {
+        try {
+<span class="nc" id="L178">            Bson filter = Filters.and(</span>
+<span class="nc" id="L179">                Filters.eq(&quot;date&quot;, date),</span>
+<span class="nc" id="L180">                Filters.eq(&quot;time&quot;, time),</span>
+<span class="nc" id="L181">                Filters.ne(&quot;status&quot;, &quot;cancelada&quot;)</span>
+            );
+            
+<span class="nc" id="L184">            long count = collection.countDocuments(filter);</span>
+<span class="nc bnc" id="L185" title="All 2 branches missed.">            return count == 0;</span>
+<span class="nc" id="L186">        } catch (Exception e) {</span>
+<span class="nc" id="L187">            System.err.println(&quot;Error al verificar disponibilidad: &quot; + e.getMessage());</span>
+<span class="nc" id="L188">            return false;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,17 @@
+-------------------------------------------------------------------------------
+Test set: lab6Proyecto.AppointmentTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.551 s <<< FAILURE! - in lab6Proyecto.AppointmentTest
+lab6Proyecto.AppointmentTest.testToString  Time elapsed: 0.015 s  <<< ERROR!
+java.lang.NullPointerException: date must not be null
+	at java.base/java.util.Objects.requireNonNull(Objects.java:259)
+	at java.base/java.util.Calendar.setTime(Calendar.java:1801)
+	at java.base/java.text.SimpleDateFormat.format(SimpleDateFormat.java:978)
+	at java.base/java.text.SimpleDateFormat.format(SimpleDateFormat.java:971)
+	at java.base/java.text.DateFormat.format(DateFormat.java:378)
+	at lab6Proyecto.Appointment.toString(Appointment.java:142)
+	at lab6Proyecto.AppointmentTest.testToString(AppointmentTest.java:139)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MongoDBConnection.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Agendamiento de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">lab6Proyecto</a> &gt; <span class="el_source">MongoDBConnection.java</span></div><h1>MongoDBConnection.java</h1><pre class="source lang-java linenums">package lab6Proyecto;
+
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.MongoCollection;
+import org.bson.Document;
+
+public class MongoDBConnection {
+    private static MongoDBConnection instance;
+    private MongoClient mongoClient;
+    private MongoDatabase database;
+    
+    private static final String CONNECTION_STRING = &quot;mongodb://localhost:27017&quot;;
+    private static final String DATABASE_NAME = &quot;sistema_citas&quot;;
+    private static final String APPOINTMENTS_COLLECTION = &quot;citas&quot;;
+    private static final String USERS_COLLECTION = &quot;usuarios&quot;;
+    
+<span class="nc" id="L19">    private MongoDBConnection() {</span>
+        try {
+<span class="nc" id="L21">            mongoClient = MongoClients.create(CONNECTION_STRING);</span>
+<span class="nc" id="L22">            database = mongoClient.getDatabase(DATABASE_NAME);</span>
+<span class="nc" id="L23">            System.out.println(&quot;Conexión a MongoDB establecida exitosamente&quot;);</span>
+            
+            // Crear índices si no existen
+<span class="nc" id="L26">            createIndexes();</span>
+<span class="nc" id="L27">        } catch (Exception e) {</span>
+<span class="nc" id="L28">            System.err.println(&quot;Error al conectar a MongoDB: &quot; + e.getMessage());</span>
+<span class="nc" id="L29">            e.printStackTrace();</span>
+<span class="nc" id="L30">        }</span>
+<span class="nc" id="L31">    }</span>
+    
+    public static synchronized MongoDBConnection getInstance() {
+<span class="nc bnc" id="L34" title="All 2 branches missed.">        if (instance == null) {</span>
+<span class="nc" id="L35">            instance = new MongoDBConnection();</span>
+        }
+<span class="nc" id="L37">        return instance;</span>
+    }
+    
+    private void createIndexes() {
+        try {
+            // Índice para citas por fecha
+<span class="nc" id="L43">            database.getCollection(APPOINTMENTS_COLLECTION)</span>
+<span class="nc" id="L44">                .createIndex(new Document(&quot;fecha&quot;, 1));</span>
+            
+            // Índice para citas por estado
+<span class="nc" id="L47">            database.getCollection(APPOINTMENTS_COLLECTION)</span>
+<span class="nc" id="L48">                .createIndex(new Document(&quot;estado&quot;, 1));</span>
+            
+            // Índice compuesto para usuarios
+<span class="nc" id="L51">            database.getCollection(USERS_COLLECTION).</span>
+<span class="nc" id="L52">            	createIndex(new Document(&quot;email&quot;, 1));</span>
+            
+<span class="nc" id="L54">            System.out.println(&quot;Índices creados exitosamente&quot;);</span>
+<span class="nc" id="L55">        } catch (Exception e) {</span>
+<span class="nc" id="L56">            System.err.println(&quot;Error al crear índices: &quot; + e.getMessage());</span>
+<span class="nc" id="L57">        }</span>
+<span class="nc" id="L58">    }</span>
+    
+    public MongoCollection&lt;Document&gt; getAppointmentsCollection() {
+<span class="nc" id="L61">        return database.getCollection(APPOINTMENTS_COLLECTION);</span>
+    }
+    
+    public MongoCollection&lt;Document&gt; getUsersCollection() {
+<span class="nc" id="L65">        return database.getCollection(USERS_COLLECTION);</span>
+    }
+    
+    public void close() {
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (mongoClient != null) {</span>
+<span class="nc" id="L70">            mongoClient.close();</span>
+<span class="nc" id="L71">            System.out.println(&quot;Conexión a MongoDB cerrada&quot;);</span>
+        }
+<span class="nc" id="L73">    }</span>
+    
+    public boolean isConnected() {
+        try {
+            // Intentar ejecutar un comando simple para verificar la conexión
+<span class="nc" id="L78">            database.runCommand(new Document(&quot;ping&quot;, 1));</span>
+<span class="nc" id="L79">            return true;</span>
+<span class="nc" id="L80">        } catch (Exception e) {</span>
+<span class="nc" id="L81">            return false;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

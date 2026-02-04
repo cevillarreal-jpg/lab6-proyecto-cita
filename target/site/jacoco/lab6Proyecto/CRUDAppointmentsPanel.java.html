@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CRUDAppointmentsPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Sistema de Agendamiento de Citas Médicas</a> &gt; <a href="index.source.html" class="el_package">lab6Proyecto</a> &gt; <span class="el_source">CRUDAppointmentsPanel.java</span></div><h1>CRUDAppointmentsPanel.java</h1><pre class="source lang-java linenums">package lab6Proyecto;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
+import java.awt.*;
+import java.awt.event.*;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+
+public class CRUDAppointmentsPanel extends JPanel {
+    private JTable appointmentsTable;
+    private DefaultTableModel tableModel;
+    private JButton btnAdd, btnEdit, btnDelete, btnRefresh, btnSearch;
+    private JTextField txtSearch;
+    private JComboBox&lt;String&gt; cmbFilterStatus;
+    private AppointmentDAO appointmentDAO;
+    private JLabel lblStats;
+    
+    // Formatos de fecha
+<span class="nc" id="L22">    private SimpleDateFormat dateFormat = new SimpleDateFormat(&quot;dd/MM/yyyy&quot;);</span>
+<span class="nc" id="L23">    private SimpleDateFormat timeFormat = new SimpleDateFormat(&quot;HH:mm&quot;);</span>
+    
+<span class="nc" id="L25">    public CRUDAppointmentsPanel() {</span>
+<span class="nc" id="L26">        this.appointmentDAO = new AppointmentDAO();</span>
+<span class="nc" id="L27">        initializeUI();</span>
+<span class="nc" id="L28">        loadAppointments();</span>
+<span class="nc" id="L29">        updateStats();</span>
+<span class="nc" id="L30">    }</span>
+    
+    private void initializeUI() {
+<span class="nc" id="L33">        setLayout(new BorderLayout());</span>
+<span class="nc" id="L34">        setBackground(new Color(240, 240, 240));</span>
+        
+        // Panel superior con controles
+<span class="nc" id="L37">        JPanel topPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L38">        topPanel.setBackground(Color.WHITE);</span>
+<span class="nc" id="L39">        topPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+        
+        // Título
+<span class="nc" id="L42">        JLabel titleLabel = new JLabel(&quot;Gestión de Citas - CRUD&quot;);</span>
+<span class="nc" id="L43">        titleLabel.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 20));</span>
+<span class="nc" id="L44">        titleLabel.setForeground(new Color(0, 100, 0));</span>
+        
+        // Panel de búsqueda
+<span class="nc" id="L47">        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));</span>
+<span class="nc" id="L48">        searchPanel.setBackground(Color.WHITE);</span>
+        
+<span class="nc" id="L50">        txtSearch = new JTextField(20);</span>
+<span class="nc" id="L51">        txtSearch.setToolTipText(&quot;Buscar por nombre de paciente&quot;);</span>
+        
+<span class="nc" id="L53">        btnSearch = createButton(&quot;🔍 Buscar&quot;, new Color(70, 130, 180));</span>
+<span class="nc" id="L54">        btnSearch.addActionListener(e -&gt; searchAppointments());</span>
+        
+        // Filtro por estado
+<span class="nc" id="L57">        JLabel filterLabel = new JLabel(&quot;Filtrar por estado:&quot;);</span>
+<span class="nc" id="L58">        filterLabel.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+        
+<span class="nc" id="L60">        cmbFilterStatus = new JComboBox&lt;&gt;(new String[]{&quot;Todos&quot;, &quot;pendiente&quot;, &quot;confirmada&quot;, &quot;completada&quot;, &quot;cancelada&quot;});</span>
+<span class="nc" id="L61">        cmbFilterStatus.addActionListener(e -&gt; filterByStatus());</span>
+        
+<span class="nc" id="L63">        searchPanel.add(new JLabel(&quot;Buscar:&quot;));</span>
+<span class="nc" id="L64">        searchPanel.add(txtSearch);</span>
+<span class="nc" id="L65">        searchPanel.add(btnSearch);</span>
+<span class="nc" id="L66">        searchPanel.add(filterLabel);</span>
+<span class="nc" id="L67">        searchPanel.add(cmbFilterStatus);</span>
+        
+<span class="nc" id="L69">        topPanel.add(titleLabel, BorderLayout.WEST);</span>
+<span class="nc" id="L70">        topPanel.add(searchPanel, BorderLayout.EAST);</span>
+        
+        // Panel de estadísticas
+<span class="nc" id="L73">        JPanel statsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 5));</span>
+<span class="nc" id="L74">        statsPanel.setBackground(new Color(240, 248, 255));</span>
+<span class="nc" id="L75">        statsPanel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));</span>
+        
+<span class="nc" id="L77">        lblStats = new JLabel();</span>
+<span class="nc" id="L78">        lblStats.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L79">        lblStats.setForeground(Color.DARK_GRAY);</span>
+<span class="nc" id="L80">        statsPanel.add(lblStats);</span>
+        
+        // Panel central con tabla
+<span class="nc" id="L83">        JPanel centerPanel = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L84">        centerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+        
+        // Crear tabla
+<span class="nc" id="L87">        String[] columns = {&quot;ID&quot;, &quot;Número&quot;, &quot;Paciente&quot;, &quot;Email&quot;, &quot;Teléfono&quot;, </span>
+                           &quot;Fecha&quot;, &quot;Hora&quot;, &quot;Estado&quot;, &quot;Servicio&quot;, &quot;Creado&quot;, &quot;Actualizado&quot;};
+<span class="nc" id="L89">        tableModel = new DefaultTableModel(columns, 0) {</span>
+            @Override
+            public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L92">                return false; // Tabla no editable directamente</span>
+            }
+        };
+        
+<span class="nc" id="L96">        appointmentsTable = new JTable(tableModel);</span>
+<span class="nc" id="L97">        appointmentsTable.setRowHeight(30);</span>
+<span class="nc" id="L98">        appointmentsTable.setFont(new Font(&quot;Arial&quot;, Font.PLAIN, 12));</span>
+<span class="nc" id="L99">        appointmentsTable.getTableHeader().setFont(new Font(&quot;Arial&quot;, Font.BOLD, 12));</span>
+        
+        // Sorter para la tabla
+<span class="nc" id="L102">        TableRowSorter&lt;DefaultTableModel&gt; sorter = new TableRowSorter&lt;&gt;(tableModel);</span>
+<span class="nc" id="L103">        appointmentsTable.setRowSorter(sorter);</span>
+        
+        // Permitir ordenar por columnas
+<span class="nc bnc" id="L106" title="All 2 branches missed.">        for (int i = 0; i &lt; tableModel.getColumnCount(); i++) {</span>
+<span class="nc" id="L107">            sorter.setSortable(i, true);</span>
+        }
+        
+        // Panel de scroll para la tabla
+<span class="nc" id="L111">        JScrollPane scrollPane = new JScrollPane(appointmentsTable);</span>
+<span class="nc" id="L112">        scrollPane.setPreferredSize(new Dimension(1200, 400));</span>
+        
+<span class="nc" id="L114">        centerPanel.add(scrollPane, BorderLayout.CENTER);</span>
+        
+        // Panel de botones
+<span class="nc" id="L117">        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));</span>
+<span class="nc" id="L118">        buttonPanel.setBackground(new Color(250, 250, 250));</span>
+        
+<span class="nc" id="L120">        btnAdd = createButton(&quot;➕ Agregar Cita&quot;, new Color(34, 139, 34));</span>
+<span class="nc" id="L121">        btnEdit = createButton(&quot;✏️ Editar Cita&quot;, new Color(255, 140, 0));</span>
+<span class="nc" id="L122">        btnDelete = createButton(&quot;🗑️ Eliminar Cita&quot;, new Color(220, 20, 60));</span>
+<span class="nc" id="L123">        btnRefresh = createButton(&quot;🔄 Actualizar&quot;, new Color(70, 130, 180));</span>
+        
+        // Acciones de botones
+<span class="nc" id="L126">        btnAdd.addActionListener(e -&gt; showAddDialog());</span>
+<span class="nc" id="L127">        btnEdit.addActionListener(e -&gt; showEditDialog());</span>
+<span class="nc" id="L128">        btnDelete.addActionListener(e -&gt; deleteSelectedAppointment());</span>
+<span class="nc" id="L129">        btnRefresh.addActionListener(e -&gt; refreshTable());</span>
+        
+<span class="nc" id="L131">        buttonPanel.add(btnAdd);</span>
+<span class="nc" id="L132">        buttonPanel.add(btnEdit);</span>
+<span class="nc" id="L133">        buttonPanel.add(btnDelete);</span>
+<span class="nc" id="L134">        buttonPanel.add(btnRefresh);</span>
+        
+        // Agregar componentes al panel principal
+<span class="nc" id="L137">        add(topPanel, BorderLayout.NORTH);</span>
+<span class="nc" id="L138">        add(statsPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L139">        add(centerPanel, BorderLayout.CENTER);</span>
+<span class="nc" id="L140">        add(buttonPanel, BorderLayout.SOUTH);</span>
+        
+        // Agregar listener para doble clic en tabla
+<span class="nc" id="L143">        appointmentsTable.addMouseListener(new MouseAdapter() {</span>
+            @Override
+            public void mouseClicked(MouseEvent e) {
+<span class="nc bnc" id="L146" title="All 2 branches missed.">                if (e.getClickCount() == 2) {</span>
+<span class="nc" id="L147">                    showEditDialog();</span>
+                }
+<span class="nc" id="L149">            }</span>
+        });
+        
+        // Agregar listener para Enter en búsqueda
+<span class="nc" id="L153">        txtSearch.addKeyListener(new KeyAdapter() {</span>
+            @Override
+            public void keyPressed(KeyEvent e) {
+<span class="nc bnc" id="L156" title="All 2 branches missed.">                if (e.getKeyCode() == KeyEvent.VK_ENTER) {</span>
+<span class="nc" id="L157">                    searchAppointments();</span>
+                }
+<span class="nc" id="L159">            }</span>
+        });
+<span class="nc" id="L161">    }</span>
+    
+    private JButton createButton(String text, Color color) {
+<span class="nc" id="L164">        JButton button = new JButton(text);</span>
+<span class="nc" id="L165">        button.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 14));</span>
+<span class="nc" id="L166">        button.setBackground(color);</span>
+<span class="nc" id="L167">        button.setForeground(Color.WHITE);</span>
+<span class="nc" id="L168">        button.setFocusPainted(false);</span>
+<span class="nc" id="L169">        button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));</span>
+<span class="nc" id="L170">        button.setCursor(new Cursor(Cursor.HAND_CURSOR));</span>
+<span class="nc" id="L171">        return button;</span>
+    }
+    
+    private void loadAppointments() {
+        // Limpiar tabla
+<span class="nc" id="L176">        tableModel.setRowCount(0);</span>
+        
+        // Obtener todas las citas
+<span class="nc" id="L179">        List&lt;Appointment&gt; appointments = appointmentDAO.getAllAppointments();</span>
+        
+        // Agregar a la tabla
+<span class="nc bnc" id="L182" title="All 2 branches missed.">        for (Appointment appointment : appointments) {</span>
+<span class="nc" id="L183">            Object[] row = {</span>
+<span class="nc" id="L184">                appointment.getId(),</span>
+<span class="nc" id="L185">                appointment.getAppointmentNumber(),</span>
+<span class="nc" id="L186">                appointment.getPatientName(),</span>
+<span class="nc" id="L187">                appointment.getPatientEmail(),</span>
+<span class="nc" id="L188">                appointment.getPatientPhone(),</span>
+<span class="nc" id="L189">                dateFormat.format(appointment.getDate()),</span>
+<span class="nc" id="L190">                appointment.getTime(),</span>
+<span class="nc" id="L191">                appointment.getStatus(),</span>
+<span class="nc" id="L192">                appointment.getServiceType(),</span>
+<span class="nc" id="L193">                new SimpleDateFormat(&quot;dd/MM/yyyy HH:mm&quot;).format(appointment.getCreatedAt()),</span>
+<span class="nc" id="L194">                new SimpleDateFormat(&quot;dd/MM/yyyy HH:mm&quot;).format(appointment.getUpdatedAt())</span>
+            };
+<span class="nc" id="L196">            tableModel.addRow(row);</span>
+<span class="nc" id="L197">        }</span>
+        
+<span class="nc" id="L199">        updateStats();</span>
+<span class="nc" id="L200">    }</span>
+    
+    private void searchAppointments() {
+<span class="nc" id="L203">        String searchText = txtSearch.getText().trim();</span>
+        
+<span class="nc bnc" id="L205" title="All 2 branches missed.">        if (searchText.isEmpty()) {</span>
+<span class="nc" id="L206">            loadAppointments();</span>
+        } else {
+            // Limpiar tabla
+<span class="nc" id="L209">            tableModel.setRowCount(0);</span>
+            
+            // Buscar por nombre
+<span class="nc" id="L212">            List&lt;Appointment&gt; appointments = appointmentDAO.searchAppointmentsByName(searchText);</span>
+            
+            // Agregar resultados a la tabla
+<span class="nc bnc" id="L215" title="All 2 branches missed.">            for (Appointment appointment : appointments) {</span>
+<span class="nc" id="L216">                Object[] row = {</span>
+<span class="nc" id="L217">                    appointment.getId(),</span>
+<span class="nc" id="L218">                    appointment.getAppointmentNumber(),</span>
+<span class="nc" id="L219">                    appointment.getPatientName(),</span>
+<span class="nc" id="L220">                    appointment.getPatientEmail(),</span>
+<span class="nc" id="L221">                    appointment.getPatientPhone(),</span>
+<span class="nc" id="L222">                    dateFormat.format(appointment.getDate()),</span>
+<span class="nc" id="L223">                    appointment.getTime(),</span>
+<span class="nc" id="L224">                    appointment.getStatus(),</span>
+<span class="nc" id="L225">                    appointment.getServiceType(),</span>
+<span class="nc" id="L226">                    new SimpleDateFormat(&quot;dd/MM/yyyy HH:mm&quot;).format(appointment.getCreatedAt()),</span>
+<span class="nc" id="L227">                    new SimpleDateFormat(&quot;dd/MM/yyyy HH:mm&quot;).format(appointment.getUpdatedAt())</span>
+                };
+<span class="nc" id="L229">                tableModel.addRow(row);</span>
+<span class="nc" id="L230">            }</span>
+        }
+<span class="nc" id="L232">    }</span>
+    
+    private void filterByStatus() {
+<span class="nc" id="L235">        String status = (String) cmbFilterStatus.getSelectedItem();</span>
+        
+<span class="nc bnc" id="L237" title="All 2 branches missed.">        if (status.equals(&quot;Todos&quot;)) {</span>
+<span class="nc" id="L238">            loadAppointments();</span>
+        } else {
+            // Limpiar tabla
+<span class="nc" id="L241">            tableModel.setRowCount(0);</span>
+            
+            // Filtrar por estado
+<span class="nc" id="L244">            List&lt;Appointment&gt; appointments = appointmentDAO.getAppointmentsByStatus(status);</span>
+            
+            // Agregar resultados a la tabla
+<span class="nc bnc" id="L247" title="All 2 branches missed.">            for (Appointment appointment : appointments) {</span>
+<span class="nc" id="L248">                Object[] row = {</span>
+<span class="nc" id="L249">                    appointment.getId(),</span>
+<span class="nc" id="L250">                    appointment.getAppointmentNumber(),</span>
+<span class="nc" id="L251">                    appointment.getPatientName(),</span>
+<span class="nc" id="L252">                    appointment.getPatientEmail(),</span>
+<span class="nc" id="L253">                    appointment.getPatientPhone(),</span>
+<span class="nc" id="L254">                    dateFormat.format(appointment.getDate()),</span>
+<span class="nc" id="L255">                    appointment.getTime(),</span>
+<span class="nc" id="L256">                    appointment.getStatus(),</span>
+<span class="nc" id="L257">                    appointment.getServiceType(),</span>
+<span class="nc" id="L258">                    new SimpleDateFormat(&quot;dd/MM/yyyy HH:mm&quot;).format(appointment.getCreatedAt()),</span>
+<span class="nc" id="L259">                    new SimpleDateFormat(&quot;dd/MM/yyyy HH:mm&quot;).format(appointment.getUpdatedAt())</span>
+                };
+<span class="nc" id="L261">                tableModel.addRow(row);</span>
+<span class="nc" id="L262">            }</span>
+        }
+<span class="nc" id="L264">    }</span>
+    
+    private void updateStats() {
+<span class="nc" id="L267">        long total = appointmentDAO.getAllAppointments().size();</span>
+<span class="nc" id="L268">        long pendientes = appointmentDAO.countAppointmentsByStatus(&quot;pendiente&quot;);</span>
+<span class="nc" id="L269">        long confirmadas = appointmentDAO.countAppointmentsByStatus(&quot;confirmada&quot;);</span>
+<span class="nc" id="L270">        long completadas = appointmentDAO.countAppointmentsByStatus(&quot;completada&quot;);</span>
+<span class="nc" id="L271">        long canceladas = appointmentDAO.countAppointmentsByStatus(&quot;cancelada&quot;);</span>
+        
+<span class="nc" id="L273">        lblStats.setText(String.format(</span>
+            &quot;Total: %d | Pendientes: %d | Confirmadas: %d | Completadas: %d | Canceladas: %d&quot;,
+<span class="nc" id="L275">            total, pendientes, confirmadas, completadas, canceladas</span>
+        ));
+<span class="nc" id="L277">    }</span>
+    
+    private void showAddDialog() {
+<span class="nc" id="L280">        AppointmentDialog dialog = new AppointmentDialog((JFrame) SwingUtilities.getWindowAncestor(this), </span>
+                                                        &quot;Agregar Nueva Cita&quot;, null);
+<span class="nc" id="L282">        dialog.setVisible(true);</span>
+        
+<span class="nc bnc" id="L284" title="All 2 branches missed.">        if (dialog.isConfirmed()) {</span>
+<span class="nc" id="L285">            refreshTable();</span>
+        }
+<span class="nc" id="L287">    }</span>
+    
+    private void showEditDialog() {
+<span class="nc" id="L290">        int selectedRow = appointmentsTable.getSelectedRow();</span>
+        
+<span class="nc bnc" id="L292" title="All 2 branches missed.">        if (selectedRow == -1) {</span>
+<span class="nc" id="L293">            JOptionPane.showMessageDialog(this, </span>
+                &quot;Por favor, seleccione una cita para editar&quot;,
+                &quot;Selección requerida&quot;,
+                JOptionPane.WARNING_MESSAGE);
+<span class="nc" id="L297">            return;</span>
+        }
+        
+        // Obtener ID de la cita seleccionada
+<span class="nc" id="L301">        String appointmentId = (String) tableModel.getValueAt(selectedRow, 0);</span>
+        
+        // Obtener la cita de la base de datos
+<span class="nc" id="L304">        Appointment appointment = appointmentDAO.getAppointmentById(appointmentId);</span>
+        
+<span class="nc bnc" id="L306" title="All 2 branches missed.">        if (appointment != null) {</span>
+<span class="nc" id="L307">            AppointmentDialog dialog = new AppointmentDialog((JFrame) SwingUtilities.getWindowAncestor(this), </span>
+                                                            &quot;Editar Cita&quot;, appointment);
+<span class="nc" id="L309">            dialog.setVisible(true);</span>
+            
+<span class="nc bnc" id="L311" title="All 2 branches missed.">            if (dialog.isConfirmed()) {</span>
+<span class="nc" id="L312">                refreshTable();</span>
+            }
+        }
+<span class="nc" id="L315">    }</span>
+    
+    private void deleteSelectedAppointment() {
+<span class="nc" id="L318">        int selectedRow = appointmentsTable.getSelectedRow();</span>
+        
+<span class="nc bnc" id="L320" title="All 2 branches missed.">        if (selectedRow == -1) {</span>
+<span class="nc" id="L321">            JOptionPane.showMessageDialog(this, </span>
+                &quot;Por favor, seleccione una cita para eliminar&quot;,
+                &quot;Selección requerida&quot;,
+                JOptionPane.WARNING_MESSAGE);
+<span class="nc" id="L325">            return;</span>
+        }
+        
+        // Obtener ID de la cita seleccionada
+<span class="nc" id="L329">        String appointmentId = (String) tableModel.getValueAt(selectedRow, 0);</span>
+<span class="nc" id="L330">        String appointmentNumber = (String) tableModel.getValueAt(selectedRow, 1);</span>
+        
+        // Confirmar eliminación
+<span class="nc" id="L333">        int confirm = JOptionPane.showConfirmDialog(this,</span>
+            &quot;¿Está seguro de eliminar la cita &quot; + appointmentNumber + &quot;?&quot;,
+            &quot;Confirmar Eliminación&quot;,
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE);
+        
+<span class="nc bnc" id="L339" title="All 2 branches missed.">        if (confirm == JOptionPane.YES_OPTION) {</span>
+<span class="nc" id="L340">            boolean success = appointmentDAO.deleteAppointment(appointmentId);</span>
+            
+<span class="nc bnc" id="L342" title="All 2 branches missed.">            if (success) {</span>
+<span class="nc" id="L343">                JOptionPane.showMessageDialog(this,</span>
+                    &quot;Cita eliminada exitosamente&quot;,
+                    &quot;Éxito&quot;,
+                    JOptionPane.INFORMATION_MESSAGE);
+<span class="nc" id="L347">                refreshTable();</span>
+            } else {
+<span class="nc" id="L349">                JOptionPane.showMessageDialog(this,</span>
+                    &quot;Error al eliminar la cita&quot;,
+                    &quot;Error&quot;,
+                    JOptionPane.ERROR_MESSAGE);
+            }
+        }
+<span class="nc" id="L355">    }</span>
+    
+    private void refreshTable() {
+<span class="nc" id="L358">        loadAppointments();</span>
+<span class="nc" id="L359">        txtSearch.setText(&quot;&quot;);</span>
+<span class="nc" id="L360">        cmbFilterStatus.setSelectedIndex(0);</span>
+<span class="nc" id="L361">    }</span>
+    
+    // Método para integrar con la aplicación principal
+    public void refreshData() {
+<span class="nc" id="L365">        refreshTable();</span>
+<span class="nc" id="L366">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

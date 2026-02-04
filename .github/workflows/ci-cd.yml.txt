@@ -1,0 +1,100 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v3
+      
+    - name: Configurar JDK 11
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+        
+    - name: Cache dependencias Maven
+      uses: actions/cache@v3
+      with:
+        path: ~/.m2
+        key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+        restore-keys: ${{ runner.os }}-m2
+        
+    - name: Instalar dependencias
+      run: mvn clean compile
+      
+    - name: Ejecutar pruebas unitarias
+      run: mvn test
+      
+    - name: Generar reporte de cobertura JaCoCo
+      run: mvn jacoco:report
+      
+    - name: Verificar cobertura mínima (70%)
+      run: mvn jacoco:check
+      
+    - name: Subir reporte de cobertura como artefacto
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: jacoco-report
+        path: target/site/jacoco/
+        
+    - name: Subir resultados de pruebas
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: test-results
+        path: target/surefire-reports/
+        
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v3
+      
+    - name: Configurar JDK 11
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+        
+    - name: Construir proyecto
+      run: mvn clean package -DskipTests
+      
+    - name: Subir artefacto JAR
+      uses: actions/upload-artifact@v3
+      with:
+        name: sistema-citas-jar
+        path: target/*.jar
+        
+  deploy-demo:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    
+    steps:
+    - name: Desplegar demo (simulado)
+      run: |
+        echo "🎉 ¡Pipeline completado exitosamente!"
+        echo "✅ Todas las pruebas pasaron"
+        echo "📊 Cobertura de código verificada (mínimo 70%)"
+        echo "📦 Artefacto construido exitosamente"
+        echo ""
+        echo "Resumen del pipeline:"
+        echo "- ✅ Checkout de código"
+        echo "- ✅ Instalación de dependencias"
+        echo "- ✅ Ejecución de pruebas unitarias"
+        echo "- ✅ Verificación de cobertura de código"
+        echo "- ✅ Construcción del artefacto"
+        echo ""
+        echo "La aplicación está lista para producción!"
